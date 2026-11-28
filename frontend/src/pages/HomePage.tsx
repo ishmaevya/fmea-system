@@ -1,4 +1,5 @@
 import { Badge, Card, Col, Container, ListGroup, Row } from "react-bootstrap";
+import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { HealthBadge } from "../components/HealthBadge";
 
@@ -20,11 +21,11 @@ const backendFeatures = [
 ];
 
 const frontendSteps = [
-  "Страницы входа и каталога",
-  "Карточка изделия и список ревизий",
-  "FMEA-таблица и массовое редактирование",
-  "Граф зависимостей",
-  "Подсказки, вложения и отчёты",
+  { label: "Страницы входа и каталога", done: true },
+  { label: "Карточка изделия и список ревизий", done: true },
+  { label: "FMEA-таблица и массовое редактирование", done: false },
+  { label: "Граф зависимостей", done: false },
+  { label: "Подсказки, вложения и отчёты", done: false },
 ];
 
 export function HomePage() {
@@ -56,10 +57,13 @@ export function HomePage() {
               )}
 
               <p>
-                Backend Этапа 3 готов и покрыт тестами. Сейчас строим frontend:
-                навигацию, каталог, FMEA-таблицу, граф, вложения, подсказки и
-                отчёты.
+                Backend Этапа 3 готов и покрыт тестами. Каталог изделий уже
+                доступен, дальше строим FMEA-таблицу, граф, вложения, подсказки
+                и отчёты.
               </p>
+              <Link to="/products" className="btn btn-outline-primary btn-sm">
+                Открыть каталог
+              </Link>
 
               <h2 className="h6 text-uppercase text-secondary mt-4">
                 Реализовано в backend
@@ -81,8 +85,14 @@ export function HomePage() {
               <h2 className="h5 mb-3">План frontend</h2>
               <ListGroup variant="flush" numbered>
                 {frontendSteps.map((step) => (
-                  <ListGroup.Item key={step} className="px-0 bg-transparent">
-                    {step}
+                  <ListGroup.Item
+                    key={step.label}
+                    className="px-0 bg-transparent d-flex justify-content-between align-items-center gap-2"
+                  >
+                    <span>{step.label}</span>
+                    <Badge bg={step.done ? "success" : "secondary"}>
+                      {step.done ? "готово" : "в плане"}
+                    </Badge>
                   </ListGroup.Item>
                 ))}
               </ListGroup>
