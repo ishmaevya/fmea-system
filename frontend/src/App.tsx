@@ -4,6 +4,7 @@ import { AuthProvider } from "./auth/AuthProvider";
 import { ProtectedRoute } from "./auth/ProtectedRoute";
 import { AppLayout } from "./components/AppLayout";
 import { LoadingPanel } from "./components/PageStates";
+import { AuditPage } from "./pages/AuditPage";
 import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProductPage } from "./pages/ProductPage";
@@ -44,6 +45,7 @@ export default function App() {
                   path="/revisions/:revisionId/report"
                   element={<RevisionReportPage />}
                 />
+                <Route path="/audit" element={<AuditPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>
             </Route>

@@ -1,0 +1,66 @@
+.audit-page {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.audit-page .table thead th {
+  white-space: nowrap;
+}
+
+.audit-filter-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}
+
+.audit-empty {
+  padding: 2rem;
+  margin: 0;
+  color: var(--fmea-muted);
+  text-align: center;
+}
+
+.audit-pagination {
+  padding: 1rem 1.5rem;
+  border-top: 1px solid var(--fmea-border);
+}
+
+.audit-action {
+  font-weight: 600;
+  color: var(--fmea-navy);
+}
+
+.audit-detail-loading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--fmea-muted);
+}
+
+.audit-detail-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--fmea-border);
+}
+
+.audit-detail-row span,
+.audit-detail-payload span {
+  color: var(--fmea-muted);
+}
+
+.audit-detail-payload {
+  margin-top: 1rem;
+}
+
+.audit-detail-payload pre {
+  max-height: 320px;
+  overflow: auto;
+  margin: 0.5rem 0 0;
+  padding: 1rem;
+  border-radius: 8px;
+  background-color: #f5f7f9;
+  color: var(--fmea-text);
+  font-size: 0.85rem;
+}

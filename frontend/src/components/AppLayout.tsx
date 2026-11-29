@@ -19,6 +19,7 @@ const routeLabels: Record<string, string> = {
   "/products": "Изделия",
   "/revisions": "Ревизии",
   "/reports": "Отчёты",
+  "/audit": "Аудит",
 };
 
 export function AppLayout() {
@@ -97,7 +98,9 @@ export function AppLayout() {
                 Отчёты
               </Nav.Link>
               <RoleGate roles={["admin"]}>
-                <Nav.Link disabled>Аудит</Nav.Link>
+                <Nav.Link as={Link} to="/audit">
+                  Аудит
+                </Nav.Link>
               </RoleGate>
             </Nav>
           </Navbar.Collapse>

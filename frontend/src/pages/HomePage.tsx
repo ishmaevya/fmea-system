@@ -28,7 +28,7 @@ const frontendSteps = [
   { label: "Граф зависимостей", done: true },
   { label: "Вложения и LLM-подсказки", done: true },
   { label: "Отчёты и экспорт XLSX", done: true },
-  { label: "Аудит для администратора", done: false },
+  { label: "Аудит для администратора", done: true },
 ];
 
 export function HomePage() {
