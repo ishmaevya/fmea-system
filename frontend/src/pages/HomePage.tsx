@@ -23,7 +23,7 @@ const backendFeatures = [
 const frontendSteps = [
   { label: "Страницы входа и каталога", done: true },
   { label: "Карточка изделия и список ревизий", done: true },
-  { label: "FMEA-таблица и массовое редактирование", done: false },
+  { label: "FMEA-таблица и массовое редактирование", done: true },
   { label: "Граф зависимостей", done: false },
   { label: "Подсказки, вложения и отчёты", done: false },
 ];
@@ -57,9 +57,8 @@ export function HomePage() {
               )}
 
               <p>
-                Backend Этапа 3 готов и покрыт тестами. Каталог изделий уже
-                доступен, дальше строим FMEA-таблицу, граф, вложения, подсказки
-                и отчёты.
+                Backend Этапа 3 готов и покрыт тестами. Доступны каталог,
+                ревизии и FMEA-таблица. Дальше строим граф, подсказки и отчёты.
               </p>
               <Link to="/products" className="btn btn-outline-primary btn-sm">
                 Открыть каталог

@@ -31,6 +31,13 @@ export const actionPriorityLabels: Record<ActionPriority, string> = {
   critical: "Критический",
 };
 
+export const itemStatusLabels = {
+  open: "Открыт",
+  in_progress: "В работе",
+  done: "Выполнен",
+  accepted: "Принят",
+} as const;
+
 export function formatDate(value: string | null | undefined): string {
   if (!value) {
     return "—";
@@ -53,4 +60,25 @@ export function formatBytes(value: number): string {
     return `${(value / 1024).toFixed(1)} КБ`;
   }
   return `${(value / (1024 * 1024)).toFixed(1)} МБ`;
+}
+
+export function calculateRpn(
+  severity: number,
+  occurrence: number,
+  detection: number,
+): number {
+  return severity * occurrence * detection;
+}
+
+export function calculateActionPriority(rpn: number): ActionPriority {
+  if (rpn >= 250) {
+    return "critical";
+  }
+  if (rpn >= 126) {
+    return "high";
+  }
+  if (rpn >= 51) {
+    return "medium";
+  }
+  return "low";
 }

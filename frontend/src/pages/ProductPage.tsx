@@ -11,7 +11,7 @@ import {
   Table,
   Tabs,
 } from "react-bootstrap";
-import { Link, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import {
   deleteAttachment,
   listAttachments,
@@ -26,7 +26,7 @@ import {
   listProductVariants,
 } from "../api/catalog";
 import { getErrorMessage } from "../api/errors";
-import { listRevisions } from "../api/revisions";
+import { createRevision, listRevisions } from "../api/revisions";
 import type {
   Attachment,
   Component,
@@ -34,6 +34,7 @@ import type {
   Product,
   ProductVariant,
   Revision,
+  RevisionCreateInput,
 } from "../api/types";
 import { RoleGate } from "../auth/RoleGate";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
@@ -75,6 +76,7 @@ const emptyComponentForm: ComponentForm = {
 export function ProductPage() {
   const { productId: rawProductId } = useParams();
   const productId = Number(rawProductId);
+  const navigate = useNavigate();
 
   const [product, setProduct] = useState<Product | null>(null);
   const [variants, setVariants] = useState<ProductVariant[]>([]);
@@ -99,6 +101,17 @@ export function ProductPage() {
   const [attachmentFile, setAttachmentFile] = useState<File | null>(null);
   const [attachmentError, setAttachmentError] = useState("");
   const [attachmentSaving, setAttachmentSaving] = useState(false);
+
+  const [showRevision, setShowRevision] = useState(false);
+  const [revisionForm, setRevisionForm] = useState<RevisionCreateInput>({
+    product: productId,
+    variant: null,
+    version: "",
+    change_reason: "",
+    based_on: null,
+  });
+  const [revisionError, setRevisionError] = useState("");
+  const [revisionSaving, setRevisionSaving] = useState(false);
 
   useEffect(() => {
     if (!Number.isInteger(productId) || productId <= 0) {
@@ -208,6 +221,40 @@ export function ProductPage() {
       setComponentError(getErrorMessage(cause));
     } finally {
       setComponentSaving(false);
+    }
+  };
+
+  const openRevision = () => {
+    setRevisionForm({
+      product: productId,
+      variant: null,
+      version: "",
+      change_reason: "",
+      based_on: null,
+    });
+    setRevisionError("");
+    setShowRevision(true);
+  };
+
+  const handleRevisionCreate = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setRevisionSaving(true);
+    setRevisionError("");
+
+    try {
+      const created = await createRevision({
+        product: productId,
+        version: revisionForm.version?.trim() || undefined,
+        change_reason: revisionForm.change_reason?.trim() || undefined,
+        variant: revisionForm.variant || null,
+        based_on: revisionForm.based_on || null,
+      });
+      setShowRevision(false);
+      navigate(`/revisions/${created.id}`);
+    } catch (cause) {
+      setRevisionError(getErrorMessage(cause));
+    } finally {
+      setRevisionSaving(false);
     }
   };
 
@@ -404,7 +451,16 @@ export function ProductPage() {
         </Tab>
 
         <Tab eventKey="revisions" title={`Ревизии (${revisions.length})`}>
-          <Card className="border-0 shadow-sm mt-3">
+          <div className="d-flex justify-content-end mt-3 mb-2">
+            <RoleGate roles={["engineer", "quality", "admin"]}>
+              {product.status === "active" && (
+                <Button size="sm" onClick={openRevision}>
+                  Новая ревизия
+                </Button>
+              )}
+            </RoleGate>
+          </div>
+          <Card className="border-0 shadow-sm">
             <Table responsive hover className="mb-0 align-middle">
               <thead>
                 <tr>
@@ -426,7 +482,11 @@ export function ProductPage() {
                 )}
                 {revisions.map((revision) => (
                   <tr key={revision.id}>
-                    <td>{revision.version}</td>
+                    <td>
+                      <Link to={`/revisions/${revision.id}`}>
+                        {revision.version}
+                      </Link>
+                    </td>
                     <td>{revision.variant_code ?? "Без исполнения"}</td>
                     <td>
                       <RevisionStatusBadge status={revision.status} />
@@ -674,6 +734,92 @@ export function ProductPage() {
             </Button>
             <Button type="submit" disabled={componentSaving}>
               {componentSaving ? "Сохранение..." : "Создать"}
+            </Button>
+          </Modal.Footer>
+        </Form>
+      </Modal>
+
+      <Modal show={showRevision} onHide={() => setShowRevision(false)} centered>
+        <Form onSubmit={handleRevisionCreate}>
+          <Modal.Header closeButton>
+            <Modal.Title>Новая ревизия</Modal.Title>
+          </Modal.Header>
+          <Modal.Body>
+            {revisionError && <Alert variant="danger">{revisionError}</Alert>}
+            <Row className="g-3">
+              <Col xs={12} md={6}>
+                <Form.Label>Версия</Form.Label>
+                <Form.Control
+                  value={revisionForm.version ?? ""}
+                  onChange={(event) =>
+                    setRevisionForm({
+                      ...revisionForm,
+                      version: event.target.value,
+                    })
+                  }
+                  placeholder="Например, 1.1"
+                />
+              </Col>
+              <Col xs={12} md={6}>
+                <Form.Label>Исполнение</Form.Label>
+                <Form.Select
+                  value={revisionForm.variant ?? ""}
+                  onChange={(event) =>
+                    setRevisionForm({
+                      ...revisionForm,
+                      variant: event.target.value ? Number(event.target.value) : null,
+                    })
+                  }
+                >
+                  <option value="">Без исполнения</option>
+                  {variants.map((variant) => (
+                    <option key={variant.id} value={variant.id}>
+                      {variant.code} — {variant.name}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
+              <Col xs={12}>
+                <Form.Label>Причина изменения</Form.Label>
+                <Form.Control
+                  as="textarea"
+                  rows={3}
+                  value={revisionForm.change_reason ?? ""}
+                  onChange={(event) =>
+                    setRevisionForm({
+                      ...revisionForm,
+                      change_reason: event.target.value,
+                    })
+                  }
+                />
+              </Col>
+              <Col xs={12}>
+                <Form.Label>Основана на ревизии</Form.Label>
+                <Form.Select
+                  value={revisionForm.based_on ?? ""}
+                  onChange={(event) =>
+                    setRevisionForm({
+                      ...revisionForm,
+                      based_on: event.target.value ? Number(event.target.value) : null,
+                    })
+                  }
+                >
+                  <option value="">Новая с нуля</option>
+                  {revisions.map((revision) => (
+                    <option key={revision.id} value={revision.id}>
+                      {revision.version} — {revision.status}
+                    </option>
+                  ))}
+                </Form.Select>
+              </Col>
+            </Row>
+          </Modal.Body>
+          <Modal.Footer>
+            <Button variant="secondary" onClick={() => setShowRevision(false)}>
+              Отмена
+            </Button>
+            <Button type="submit" disabled={revisionSaving}>
+              {revisionSaving ? "Создание..." : "Создать"}
             </Button>
           </Modal.Footer>
         </Form>
