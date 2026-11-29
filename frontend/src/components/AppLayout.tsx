@@ -42,7 +42,7 @@ export function AppLayout() {
           { label: currentLabel },
         ];
 
-  const showLayoutBreadcrumbs = !/^\/(products|revisions)\/\d+$/.test(
+  const showLayoutBreadcrumbs = !/^\/(products|revisions)\/\d+(\/graph)?$/.test(
     location.pathname,
   );
 

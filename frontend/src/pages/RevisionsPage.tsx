@@ -178,12 +178,20 @@ export function RevisionsPage() {
                       <td className="text-center">{revision.dependencies_count}</td>
                       <td>{formatDate(revision.created_at)}</td>
                       <td className="text-end">
-                        <Link
-                          to={`/revisions/${revision.id}`}
-                          className="fmea-button"
-                        >
-                          Открыть
-                        </Link>
+                        <div className="d-flex gap-2 justify-content-end">
+                          <Link
+                            to={`/revisions/${revision.id}`}
+                            className="fmea-button"
+                          >
+                            Открыть
+                          </Link>
+                          <Link
+                            to={`/revisions/${revision.id}/graph`}
+                            className="fmea-button fmea-button-blue"
+                          >
+                            Граф
+                          </Link>
+                        </div>
                       </td>
                     </tr>
                   ))}

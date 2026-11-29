@@ -25,7 +25,7 @@ const frontendSteps = [
   { label: "Страницы входа и каталога", done: true },
   { label: "Карточка изделия и список ревизий", done: true },
   { label: "FMEA-таблица и массовое редактирование", done: true },
-  { label: "Граф зависимостей", done: false },
+  { label: "Граф зависимостей", done: true },
   { label: "Подсказки, вложения и отчёты", done: false },
 ];
 

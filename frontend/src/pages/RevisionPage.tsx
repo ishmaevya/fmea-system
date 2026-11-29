@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Col, Form, Row, Table } from "react-bootstrap";
-import { useNavigate, useParams } from "react-router-dom";
+import { Link, useNavigate, useParams } from "react-router-dom";
 import { listProductComponents } from "../api/catalog";
 import { getErrorMessage } from "../api/errors";
 import {
@@ -262,6 +262,12 @@ export function RevisionPage() {
             </div>
           </div>
           <div className="d-flex gap-2 flex-wrap justify-content-end">
+            <Link
+              to={`/revisions/${revision.id}/graph`}
+              className="fmea-button"
+            >
+              Граф
+            </Link>
             <RoleGate roles={["engineer", "quality", "admin"]}>
               {revision.status === "draft" && (
                 <Button
