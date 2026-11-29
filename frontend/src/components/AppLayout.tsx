@@ -18,6 +18,7 @@ const routeLabels: Record<string, string> = {
   "/login": "Вход",
   "/products": "Изделия",
   "/revisions": "Ревизии",
+  "/reports": "Отчёты",
 };
 
 export function AppLayout() {
@@ -42,9 +43,10 @@ export function AppLayout() {
           { label: currentLabel },
         ];
 
-  const showLayoutBreadcrumbs = !/^\/(products|revisions)\/\d+(\/graph)?$/.test(
-    location.pathname,
-  );
+  const showLayoutBreadcrumbs =
+    !/^\/(products|revisions)\/\d+(\/graph|\/report)?$/.test(
+      location.pathname,
+    );
 
   return (
     <div className="min-vh-100 d-flex flex-column">
@@ -91,7 +93,9 @@ export function AppLayout() {
               <Nav.Link as={Link} to="/revisions">
                 Ревизии
               </Nav.Link>
-              <Nav.Link disabled>Отчёты</Nav.Link>
+              <Nav.Link as={Link} to="/reports">
+                Отчёты
+              </Nav.Link>
               <RoleGate roles={["admin"]}>
                 <Nav.Link disabled>Аудит</Nav.Link>
               </RoleGate>

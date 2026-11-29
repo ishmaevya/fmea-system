@@ -8,7 +8,9 @@ import { HomePage } from "./pages/HomePage";
 import { LoginPage } from "./pages/LoginPage";
 import { ProductPage } from "./pages/ProductPage";
 import { ProductsPage } from "./pages/ProductsPage";
+import { ReportsPage } from "./pages/ReportsPage";
 import { RevisionPage } from "./pages/RevisionPage";
+import { RevisionReportPage } from "./pages/RevisionReportPage";
 import { RevisionsPage } from "./pages/RevisionsPage";
 
 const RevisionGraphPage = lazy(async () => {
@@ -36,6 +38,11 @@ export default function App() {
                 <Route
                   path="/revisions/:revisionId/graph"
                   element={<RevisionGraphPage />}
+                />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route
+                  path="/revisions/:revisionId/report"
+                  element={<RevisionReportPage />}
                 />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

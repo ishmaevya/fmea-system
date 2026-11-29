@@ -26,7 +26,9 @@ const frontendSteps = [
   { label: "Карточка изделия и список ревизий", done: true },
   { label: "FMEA-таблица и массовое редактирование", done: true },
   { label: "Граф зависимостей", done: true },
-  { label: "Подсказки, вложения и отчёты", done: false },
+  { label: "Вложения и LLM-подсказки", done: true },
+  { label: "Отчёты и экспорт XLSX", done: true },
+  { label: "Аудит для администратора", done: false },
 ];
 
 export function HomePage() {

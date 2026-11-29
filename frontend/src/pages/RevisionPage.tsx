@@ -18,6 +18,7 @@ import { useAuth } from "../auth/AuthContext";
 import { RoleGate } from "../auth/RoleGate";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
+import { SuggestionsPanel } from "../components/SuggestionsPanel";
 import {
   ActionPriorityBadge,
   RevisionStatusBadge,
@@ -267,6 +268,12 @@ export function RevisionPage() {
               className="fmea-button"
             >
               Граф
+            </Link>
+            <Link
+              to={`/revisions/${revision.id}/report`}
+              className="fmea-button fmea-button-blue"
+            >
+              Отчёт
             </Link>
             <RoleGate roles={["engineer", "quality", "admin"]}>
               {revision.status === "draft" && (
@@ -625,6 +632,13 @@ export function RevisionPage() {
           </Card.Body>
         </Card>
       </Form>
+
+      <SuggestionsPanel
+        revisionId={revisionId}
+        components={components}
+        canEdit={canEdit}
+        onItemsChanged={reload}
+      />
     </div>
   );
 }

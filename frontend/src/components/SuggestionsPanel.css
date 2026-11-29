@@ -1,0 +1,105 @@
+.suggestions-panel {
+  margin-top: 2rem;
+}
+
+.suggestions-panel > .card-body {
+  padding: 1.5rem;
+}
+
+.suggestions-disclaimer {
+  color: var(--fmea-muted);
+  font-size: 0.9rem;
+}
+
+.suggestions-empty {
+  color: var(--fmea-muted);
+  margin: 0;
+}
+
+.suggestion-list {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.suggestion-card {
+  border: 1px solid var(--fmea-border);
+  border-left: 4px solid var(--fmea-blue);
+  border-radius: 8px;
+}
+
+.suggestion-card .card-body {
+  padding: 1rem 1.25rem;
+}
+
+.suggestion-card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.suggestion-meta {
+  color: var(--fmea-muted);
+  font-size: 0.85rem;
+}
+
+.suggestion-status {
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.suggestion-status-new {
+  background-color: var(--fmea-blue);
+  color: #ffffff;
+}
+
+.suggestion-status-applied {
+  background-color: var(--fmea-navy);
+  color: #ffffff;
+}
+
+.suggestion-status-rejected {
+  background-color: var(--fmea-gray);
+  color: var(--fmea-deep);
+}
+
+.suggestion-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 0;
+  border-top: 1px solid var(--fmea-border);
+  font-size: 0.9rem;
+}
+
+.suggestion-label {
+  font-weight: 600;
+  color: var(--fmea-navy);
+}
+
+.suggestion-scores {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.2rem;
+  white-space: nowrap;
+  color: var(--fmea-muted);
+  font-size: 0.85rem;
+}
+
+.suggestion-scores strong {
+  color: var(--fmea-navy);
+}
+
+.suggestion-actions {
+  display: flex;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--fmea-border);
+}

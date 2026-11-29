@@ -191,6 +191,12 @@ export function RevisionsPage() {
                           >
                             Граф
                           </Link>
+                          <Link
+                            to={`/revisions/${revision.id}/report`}
+                            className="fmea-button fmea-button-blue"
+                          >
+                            Отчёт
+                          </Link>
                         </div>
                       </td>
                     </tr>
