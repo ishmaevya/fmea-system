@@ -1,4 +1,5 @@
-import { Alert, Button, Card, Spinner } from "react-bootstrap";
+import { Spinner } from "react-bootstrap";
+import "./PageStates.css";
 
 interface LoadingPanelProps {
   label?: string;
@@ -6,9 +7,9 @@ interface LoadingPanelProps {
 
 export function LoadingPanel({ label = "Загрузка..." }: LoadingPanelProps) {
   return (
-    <div className="d-flex align-items-center justify-content-center py-5 gap-3">
+    <div className="loading-panel">
       <Spinner animation="border" size="sm" />
-      <span className="text-secondary">{label}</span>
+      <span>{label}</span>
     </div>
   );
 }
@@ -20,18 +21,14 @@ interface ErrorPanelProps {
 
 export function ErrorPanel({ message, onRetry }: ErrorPanelProps) {
   return (
-    <Card className="border-0 shadow-sm">
-      <Card.Body>
-        <Alert variant="danger" className="mb-0">
-          <Alert.Heading>Ошибка запроса</Alert.Heading>
-          <p className="mb-0">{message}</p>
-          {onRetry && (
-            <Button variant="outline-danger" size="sm" className="mt-3" onClick={onRetry}>
-              Повторить
-            </Button>
-          )}
-        </Alert>
-      </Card.Body>
-    </Card>
+    <div className="error-panel">
+      <div className="error-panel-title">Ошибка запроса</div>
+      <p>{message}</p>
+      {onRetry && (
+        <button className="fmea-button fmea-button-danger" onClick={onRetry}>
+          Повторить
+        </button>
+      )}
+    </div>
   );
 }

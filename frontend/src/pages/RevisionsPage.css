@@ -1,0 +1,12 @@
+.revisions-page {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.revisions-page .table thead th {
+  white-space: nowrap;
+}
+
+.revisions-page .table tbody td {
+  font-size: 0.95rem;
+}

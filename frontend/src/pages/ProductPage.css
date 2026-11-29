@@ -1,0 +1,20 @@
+.product-page {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.product-page .page-subtitle {
+  font-size: 0.95rem;
+}
+
+.product-page .nav-tabs {
+  margin-top: 1rem;
+}
+
+.product-page .table thead th {
+  white-space: nowrap;
+}
+
+.product-page .table tbody td {
+  font-size: 0.95rem;
+}

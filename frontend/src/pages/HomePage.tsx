@@ -1,7 +1,8 @@
-import { Badge, Card, Col, Container, ListGroup, Row } from "react-bootstrap";
+import { Col, Container, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import { HealthBadge } from "../components/HealthBadge";
+import "./HomePage.css";
 
 const roleLabels = {
   engineer: "Инженер-конструктор",
@@ -32,73 +33,60 @@ export function HomePage() {
   const { user } = useAuth();
 
   return (
-    <Container>
-      <Row className="g-4 align-items-stretch">
-        <Col lg={7}>
-          <Card className="h-100 border-0 shadow-sm">
-            <Card.Body className="p-4">
-              <div className="d-flex justify-content-between align-items-start mb-3">
-                <div>
-                  <h1 className="h3 mb-1">FMEA System</h1>
-                  <p className="text-secondary mb-0">
-                    Анализ видов и последствий отказов медицинских изделий
-                  </p>
-                </div>
-                <HealthBadge />
-              </div>
+    <>
+      <div className="home-page">
+        <Container className="text-center">
+          <div className="home-health">
+            <HealthBadge />
+          </div>
+          <h1 className="home-title">FMEA System</h1>
+          <p className="home-subtitle">
+            Анализ видов и последствий отказов медицинских изделий
+          </p>
+          <Link to="/products">
+            <button className="home-button">Открыть каталог</button>
+          </Link>
+          {user && (
+            <div className="home-user">
+              {user.email} · {roleLabels[user.role]}
+            </div>
+          )}
+        </Container>
+      </div>
 
-              {user && (
-                <div className="mb-4">
-                  <Badge bg="light" text="dark" className="me-2">
-                    {user.email}
-                  </Badge>
-                  <Badge bg="primary">{roleLabels[user.role]}</Badge>
-                </div>
-              )}
-
-              <p>
-                Backend Этапа 3 готов и покрыт тестами. Доступны каталог,
-                ревизии и FMEA-таблица. Дальше строим граф, подсказки и отчёты.
-              </p>
-              <Link to="/products" className="btn btn-outline-primary btn-sm">
-                Открыть каталог
-              </Link>
-
-              <h2 className="h6 text-uppercase text-secondary mt-4">
-                Реализовано в backend
-              </h2>
-              <ListGroup variant="flush">
+      <Container className="py-4">
+        <Row className="g-4">
+          <Col md={6}>
+            <div className="panel-gray h-100">
+              <h2 className="home-section-title">Реализовано в backend</h2>
+              <ul className="home-list">
                 {backendFeatures.map((feature) => (
-                  <ListGroup.Item key={feature} className="px-0 bg-transparent">
-                    {feature}
-                  </ListGroup.Item>
+                  <li key={feature}>{feature}</li>
                 ))}
-              </ListGroup>
-            </Card.Body>
-          </Card>
-        </Col>
-
-        <Col lg={5}>
-          <Card className="h-100 border-0 shadow-sm">
-            <Card.Body className="p-4">
-              <h2 className="h5 mb-3">План frontend</h2>
-              <ListGroup variant="flush" numbered>
+              </ul>
+            </div>
+          </Col>
+          <Col md={6}>
+            <div className="panel-gray h-100">
+              <h2 className="home-section-title">План frontend</h2>
+              <ul className="home-list">
                 {frontendSteps.map((step) => (
-                  <ListGroup.Item
-                    key={step.label}
-                    className="px-0 bg-transparent d-flex justify-content-between align-items-center gap-2"
-                  >
+                  <li key={step.label} className="home-step">
                     <span>{step.label}</span>
-                    <Badge bg={step.done ? "success" : "secondary"}>
-                      {step.done ? "готово" : "в плане"}
-                    </Badge>
-                  </ListGroup.Item>
+                    <span
+                      className={
+                        step.done ? "home-step-done" : "home-step-todo"
+                      }
+                    >
+                      {step.done ? "ГОТОВО" : "В ПЛАНЕ"}
+                    </span>
+                  </li>
                 ))}
-              </ListGroup>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </Container>
+              </ul>
+            </div>
+          </Col>
+        </Row>
+      </Container>
+    </>
   );
 }

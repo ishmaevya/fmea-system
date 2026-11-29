@@ -8,9 +8,7 @@ import {
   InputGroup,
   Modal,
   Row,
-  Table,
 } from "react-bootstrap";
-import { Link } from "react-router-dom";
 import {
   archiveProduct,
   createProduct,
@@ -19,8 +17,8 @@ import {
 import { getErrorMessage } from "../api/errors";
 import type { Paginated, Product, ProductInput, ProductStatus } from "../api/types";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
-import { ProductStatusBadge } from "../components/StatusBadges";
-import { formatDate } from "../utils/format";
+import { ProductCard } from "../components/ProductCard";
+import "./ProductsPage.css";
 
 const emptyForm: ProductInput = {
   code: "",
@@ -135,19 +133,21 @@ export function ProductsPage() {
   };
 
   return (
-    <>
+    <div className="products-page">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1 className="h3 mb-1">Изделия</h1>
-          <p className="text-secondary mb-0">
+          <h1 className="page-title">Изделия</h1>
+          <p className="page-subtitle">
             Каталог медицинских изделий и их FMEA-ревизий
           </p>
         </div>
-        <Button onClick={openCreate}>Новое изделие</Button>
+        <Button className="fmea-button" onClick={openCreate}>
+          Новое изделие
+        </Button>
       </div>
 
-      <Card className="border-0 shadow-sm mb-4">
-        <Card.Body>
+      <Card className="filter-panel mb-4">
+        <Card.Body className="p-0">
           <Form onSubmit={applySearch}>
             <Row className="g-3 align-items-end">
               <Col xs={12} md={6}>
@@ -159,7 +159,11 @@ export function ProductsPage() {
                     onChange={(event) => setSearchInput(event.target.value)}
                     placeholder="Код, название или изготовитель"
                   />
-                  <Button type="submit" variant="outline-primary">
+                  <Button
+                    type="submit"
+                    variant="outline-primary"
+                    className="search-button"
+                  >
                     Найти
                   </Button>
                 </InputGroup>
@@ -199,60 +203,25 @@ export function ProductsPage() {
       {loading && !data && <LoadingPanel label="Загрузка изделий..." />}
 
       {!loading && !error && data && (
-        <Card className="border-0 shadow-sm">
-          <Card.Body className="p-0">
-            {data.results.length === 0 ? (
-              <Alert variant="light" className="m-4 mb-0">
-                Изделия не найдены. Измените фильтры или создайте новое изделие.
-              </Alert>
-            ) : (
-              <Table responsive hover className="mb-0 align-middle">
-                <thead>
-                  <tr>
-                    <th>Код</th>
-                    <th>Наименование</th>
-                    <th>Статус</th>
-                    <th className="text-center">Исполнения</th>
-                    <th className="text-center">Компоненты</th>
-                    <th className="text-center">Ревизии</th>
-                    <th>Обновлено</th>
-                    <th className="text-end">Действия</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {data.results.map((product) => (
-                    <tr key={product.id}>
-                      <td>
-                        <Link to={`/products/${product.id}`}>{product.code}</Link>
-                      </td>
-                      <td>{product.name}</td>
-                      <td>
-                        <ProductStatusBadge status={product.status} />
-                      </td>
-                      <td className="text-center">{product.variants_count}</td>
-                      <td className="text-center">{product.components_count}</td>
-                      <td className="text-center">{product.revisions_count}</td>
-                      <td>{formatDate(product.updated_at)}</td>
-                      <td className="text-end">
-                        {product.status === "active" && (
-                          <Button
-                            variant="link"
-                            size="sm"
-                            className="text-danger text-decoration-none"
-                            onClick={() => void handleArchive(product)}
-                          >
-                            Архивировать
-                          </Button>
-                        )}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </Table>
-            )}
-          </Card.Body>
+        <>
+          {data.results.length === 0 ? (
+            <Alert variant="light" className="products-empty">
+              Изделия не найдены. Измените фильтры или создайте новое изделие.
+            </Alert>
+          ) : (
+            <Row xs={1} md={2} lg={3} className="g-4">
+              {data.results.map((product) => (
+                <Col key={product.id}>
+                  <ProductCard
+                    product={product}
+                    onArchive={(item) => void handleArchive(item)}
+                  />
+                </Col>
+              ))}
+            </Row>
+          )}
           {data.count > 0 && (
-            <Card.Footer className="d-flex justify-content-between align-items-center bg-white">
+            <div className="products-pagination d-flex justify-content-between align-items-center mt-4">
               <span className="text-secondary small">Всего: {data.count}</span>
               <div className="d-flex gap-2">
                 <Button
@@ -272,9 +241,9 @@ export function ProductsPage() {
                   Вперёд
                 </Button>
               </div>
-            </Card.Footer>
+            </div>
           )}
-        </Card>
+        </>
       )}
 
       <Modal show={showCreate} onHide={closeCreate} centered>
@@ -346,6 +315,6 @@ export function ProductsPage() {
           </Modal.Footer>
         </Form>
       </Modal>
-    </>
+    </div>
   );
 }

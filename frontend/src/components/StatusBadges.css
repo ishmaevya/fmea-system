@@ -1,0 +1,37 @@
+.status-badge {
+  display: inline-block;
+  padding: 0.25rem 0.55rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.status-active,
+.status-approved,
+.status-done,
+.status-accepted,
+.status-low {
+  background-color: var(--fmea-navy);
+  color: #ffffff;
+}
+
+.status-review,
+.status-in_progress,
+.status-medium {
+  background-color: var(--fmea-blue);
+  color: #ffffff;
+}
+
+.status-draft,
+.status-archived {
+  background-color: var(--fmea-gray);
+  color: var(--fmea-deep);
+}
+
+.status-open,
+.status-high,
+.status-critical {
+  background-color: var(--fmea-danger);
+  color: #ffffff;
+}

@@ -3,6 +3,7 @@ import { Alert, Button, Card, Col, Container, Form, Row, Spinner } from "react-b
 import { Navigate, useLocation, useNavigate } from "react-router-dom";
 import { getErrorMessage } from "../api/errors";
 import { useAuth } from "../auth/AuthContext";
+import "./LoginPage.css";
 
 export function LoginPage() {
   const { login, user, initializing } = useAuth();
@@ -18,7 +19,7 @@ export function LoginPage() {
 
   if (initializing) {
     return (
-      <Container className="py-5 text-center">
+      <Container className="login-page text-center">
         <Spinner animation="border" role="status" />
       </Container>
     );
@@ -44,13 +45,13 @@ export function LoginPage() {
   };
 
   return (
-    <Container className="py-5">
-      <Row className="justify-content-center">
+    <Container className="login-page">
+      <Row className="justify-content-center w-100">
         <Col xs={12} md={8} lg={5}>
-          <Card className="border-0 shadow-sm">
-            <Card.Body className="p-4">
-              <h1 className="h3 mb-1">Вход в FMEA System</h1>
-              <p className="text-secondary mb-4">
+          <Card className="login-card">
+            <Card.Body>
+              <h1 className="login-title">Вход в FMEA System</h1>
+              <p className="login-subtitle">
                 Введите email и пароль для доступа к workspace.
               </p>
 
@@ -80,12 +81,17 @@ export function LoginPage() {
                   />
                 </Form.Group>
 
-                <Button type="submit" variant="primary" disabled={submitting}>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  className="home-button login-button"
+                  disabled={submitting}
+                >
                   {submitting ? "Вход..." : "Войти"}
                 </Button>
               </Form>
 
-              <div className="mt-4 small text-secondary">
+              <div className="login-demo small">
                 Демо: <code>engineer@example.com</code> /{" "}
                 <code>Pass12345!</code>
               </div>

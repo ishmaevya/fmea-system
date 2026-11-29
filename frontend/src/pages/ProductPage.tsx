@@ -37,6 +37,7 @@ import type {
   RevisionCreateInput,
 } from "../api/types";
 import { RoleGate } from "../auth/RoleGate";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
 import {
   CriticalityBadge,
@@ -44,6 +45,7 @@ import {
   RevisionStatusBadge,
 } from "../components/StatusBadges";
 import { formatBytes, formatDate } from "../utils/format";
+import "./ProductPage.css";
 
 interface VariantForm {
   code: string;
@@ -305,25 +307,32 @@ export function ProductPage() {
   const parentCodes = new Map(components.map((item) => [item.id, item.code]));
 
   return (
-    <>
+    <div className="product-page">
+      <Breadcrumbs
+        items={[
+          { label: "Главная", path: "/" },
+          { label: "Изделия", path: "/products" },
+          { label: `${product.code} — ${product.name}` },
+        ]}
+      />
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
-          <Link to="/products" className="small text-decoration-none">
-            ← К изделиям
-          </Link>
-          <h1 className="h3 mb-1">
+          <h1 className="page-title">
             {product.code} — {product.name}
           </h1>
           <div className="d-flex align-items-center gap-2">
             <ProductStatusBadge status={product.status} />
-            <span className="text-secondary small">
+            <span className="page-subtitle">
               Создано: {formatDate(product.created_at)}
             </span>
           </div>
         </div>
         <RoleGate roles={["quality", "admin"]}>
           {product.status === "active" && (
-            <Button variant="outline-danger" onClick={() => void handleArchive()}>
+            <Button
+              className="fmea-button fmea-button-danger"
+              onClick={() => void handleArchive()}
+            >
               Архивировать
             </Button>
           )}
@@ -332,8 +341,8 @@ export function ProductPage() {
 
       <Tabs defaultActiveKey="overview" className="mb-4">
         <Tab eventKey="overview" title="Обзор">
-          <Card className="border-0 shadow-sm mt-3">
-            <Card.Body>
+          <Card className="detail-card mt-3">
+            <Card.Body className="detail-info">
               <Row className="g-3">
                 <Col md={6}>
                   <div className="text-secondary small">Изготовитель</div>
@@ -824,6 +833,6 @@ export function ProductPage() {
           </Modal.Footer>
         </Form>
       </Modal>
-    </>
+    </div>
   );
 }

@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { Alert, Button, Card, Col, Form, Row, Table } from "react-bootstrap";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 import { listProductComponents } from "../api/catalog";
 import { getErrorMessage } from "../api/errors";
 import {
@@ -16,6 +16,7 @@ import {
 import type { Component, FMEAItem, ItemStatus, Revision } from "../api/types";
 import { useAuth } from "../auth/AuthContext";
 import { RoleGate } from "../auth/RoleGate";
+import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
 import {
   ActionPriorityBadge,
@@ -27,6 +28,7 @@ import {
   formatDate,
   itemStatusLabels,
 } from "../utils/format";
+import "./RevisionPage.css";
 
 interface EditableItem {
   id?: number;
@@ -235,20 +237,25 @@ export function RevisionPage() {
   }
 
   return (
-    <>
+    <div className="revision-page">
       <div className="mb-4">
-        <Link
-          to={`/products/${revision.product}`}
-          className="small text-decoration-none"
-        >
-          ← {revision.product_code}
-        </Link>
+        <Breadcrumbs
+          items={[
+            { label: "Главная", path: "/" },
+            { label: "Изделия", path: "/products" },
+            {
+              label: revision.product_code,
+              path: `/products/${revision.product}`,
+            },
+            { label: `Ревизия ${revision.version}` },
+          ]}
+        />
         <div className="d-flex justify-content-between align-items-start gap-3">
           <div>
-            <h1 className="h3 mb-2">Ревизия {revision.version}</h1>
+            <h1 className="page-title">Ревизия {revision.version}</h1>
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <RevisionStatusBadge status={revision.status} />
-              <span className="text-secondary small">
+              <span className="page-subtitle">
                 Создана {formatDate(revision.created_at)} ·{" "}
                 {revision.created_by_email}
               </span>
@@ -259,7 +266,7 @@ export function RevisionPage() {
               {revision.status === "draft" && (
                 <Button
                   size="sm"
-                  variant="outline-primary"
+                  className="fmea-button"
                   disabled={workflowBusy}
                   onClick={() =>
                     void runWorkflow(
@@ -277,7 +284,7 @@ export function RevisionPage() {
                 <>
                   <Button
                     size="sm"
-                    variant="outline-success"
+                    className="fmea-button fmea-button-blue"
                     disabled={workflowBusy}
                     onClick={() =>
                       void runWorkflow(
@@ -290,7 +297,7 @@ export function RevisionPage() {
                   </Button>
                   <Button
                     size="sm"
-                    variant="outline-warning"
+                    className="fmea-button fmea-button-danger"
                     disabled={workflowBusy}
                     onClick={() => {
                       const reason = window.prompt("Причина возврата в черновик:");
@@ -313,7 +320,7 @@ export function RevisionPage() {
               {revision.status !== "archived" && (
                 <Button
                   size="sm"
-                  variant="outline-danger"
+                  className="fmea-button fmea-button-danger"
                   disabled={workflowBusy}
                   onClick={() =>
                     void runWorkflow(
@@ -329,7 +336,7 @@ export function RevisionPage() {
             <RoleGate roles={["engineer", "quality", "admin"]}>
               <Button
                 size="sm"
-                variant="outline-secondary"
+                className="fmea-button"
                 disabled={workflowBusy}
                 onClick={() =>
                   void runWorkflow(
@@ -346,8 +353,8 @@ export function RevisionPage() {
         </div>
       </div>
 
-      <Card className="border-0 shadow-sm mb-4">
-        <Card.Body>
+      <Card className="detail-card mb-4">
+        <Card.Body className="detail-info">
           <Row className="g-3">
             <Col xs={12} md={4}>
               <div className="text-secondary small">Изделие</div>
@@ -385,20 +392,25 @@ export function RevisionPage() {
       {notice && <Alert variant="success">{notice}</Alert>}
 
       <Form onSubmit={handleSave}>
-        <Card className="border-0 shadow-sm">
-          <Card.Header className="d-flex justify-content-between align-items-center bg-white">
+        <Card className="table-panel">
+          <Card.Header className="revision-table-header d-flex justify-content-between align-items-center">
             <span className="fw-semibold">Пункты FMEA ({items.length})</span>
             {canEdit && (
               <div className="d-flex gap-2">
                 <Button
                   type="button"
                   size="sm"
-                  variant="outline-primary"
+                  className="fmea-button"
                   onClick={handleAddItem}
                 >
                   Добавить пункт
                 </Button>
-                <Button type="submit" size="sm" disabled={saving}>
+                <Button
+                  type="submit"
+                  size="sm"
+                  className="fmea-button fmea-button-blue"
+                  disabled={saving}
+                >
                   {saving ? "Сохранение..." : "Сохранить изменения"}
                 </Button>
               </div>
@@ -416,7 +428,12 @@ export function RevisionPage() {
                 Сначала добавьте компоненты в карточке изделия.
               </Alert>
             )}
-            <Table responsive hover size="sm" className="align-middle mb-0">
+            <Table
+              responsive
+              hover
+              size="sm"
+              className="fmea-table align-middle mb-0"
+            >
               <thead>
                 <tr>
                   <th style={{ minWidth: "150px" }}>Компонент</th>
@@ -602,6 +619,6 @@ export function RevisionPage() {
           </Card.Body>
         </Card>
       </Form>
-    </>
+    </div>
   );
 }

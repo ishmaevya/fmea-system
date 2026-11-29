@@ -1,4 +1,3 @@
-import { Badge } from "react-bootstrap";
 import type {
   ActionPriority,
   Criticality,
@@ -11,34 +10,29 @@ import {
   productStatusLabels,
   revisionStatusLabels,
 } from "../utils/format";
+import "./StatusBadges.css";
 
 export function ProductStatusBadge({ status }: { status: ProductStatus }) {
   return (
-    <Badge bg={status === "active" ? "success" : "secondary"}>
+    <span className={`status-badge status-${status}`}>
       {productStatusLabels[status]}
-    </Badge>
+    </span>
   );
 }
 
 export function RevisionStatusBadge({ status }: { status: RevisionStatus }) {
-  const variants: Record<RevisionStatus, string> = {
-    draft: "secondary",
-    review: "warning",
-    approved: "success",
-    archived: "dark",
-  };
-  return <Badge bg={variants[status]}>{revisionStatusLabels[status]}</Badge>;
+  return (
+    <span className={`status-badge status-${status}`}>
+      {revisionStatusLabels[status]}
+    </span>
+  );
 }
 
 export function CriticalityBadge({ criticality }: { criticality: Criticality }) {
-  const variants: Record<Criticality, string> = {
-    low: "secondary",
-    medium: "info",
-    high: "warning",
-    critical: "danger",
-  };
   return (
-    <Badge bg={variants[criticality]}>{criticalityLabels[criticality]}</Badge>
+    <span className={`status-badge status-${criticality}`}>
+      {criticalityLabels[criticality]}
+    </span>
   );
 }
 
@@ -47,13 +41,9 @@ export function ActionPriorityBadge({
 }: {
   priority: ActionPriority;
 }) {
-  const variants: Record<ActionPriority, string> = {
-    low: "success",
-    medium: "warning",
-    high: "danger",
-    critical: "dark",
-  };
   return (
-    <Badge bg={variants[priority]}>{actionPriorityLabels[priority]}</Badge>
+    <span className={`status-badge status-${priority}`}>
+      {actionPriorityLabels[priority]}
+    </span>
   );
 }

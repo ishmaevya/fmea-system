@@ -7,6 +7,7 @@ import type { Paginated, Revision, RevisionStatus } from "../api/types";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
 import { RevisionStatusBadge } from "../components/StatusBadges";
 import { formatDate } from "../utils/format";
+import "./RevisionsPage.css";
 
 export function RevisionsPage() {
   const [data, setData] = useState<Paginated<Revision> | null>(null);
@@ -64,21 +65,21 @@ export function RevisionsPage() {
   };
 
   return (
-    <>
+    <div className="revisions-page">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1 className="h3 mb-1">FMEA-ревизии</h1>
-          <p className="text-secondary mb-0">
+          <h1 className="page-title">FMEA-ревизии</h1>
+          <p className="page-subtitle">
             Версии анализа рисков и статусы согласования
           </p>
         </div>
-        <Link to="/products" className="btn btn-outline-primary">
+        <Link to="/products" className="fmea-button">
           К изделиям
         </Link>
       </div>
 
-      <Card className="border-0 shadow-sm mb-4">
-        <Card.Body>
+      <Card className="filter-panel mb-4">
+        <Card.Body className="p-0">
           <Form onSubmit={applyFilters}>
             <Row className="g-3 align-items-end">
               <Col xs={12} md={4}>
@@ -108,7 +109,11 @@ export function RevisionsPage() {
                     onChange={(event) => setProductInput(event.target.value)}
                     placeholder="Например, 1"
                   />
-                  <Button type="submit" variant="outline-primary">
+                  <Button
+                    type="submit"
+                    variant="outline-primary"
+                    className="search-button"
+                  >
                     Найти
                   </Button>
                 </InputGroup>
@@ -138,7 +143,7 @@ export function RevisionsPage() {
       {loading && !data && <LoadingPanel label="Загрузка ревизий..." />}
 
       {!loading && !error && data && (
-        <Card className="border-0 shadow-sm">
+        <Card className="table-panel">
           <Card.Body className="p-0">
             {data.results.length === 0 ? (
               <Alert variant="light" className="m-4 mb-0">
@@ -175,7 +180,7 @@ export function RevisionsPage() {
                       <td className="text-end">
                         <Link
                           to={`/revisions/${revision.id}`}
-                          className="btn btn-sm btn-outline-primary"
+                          className="fmea-button"
                         >
                           Открыть
                         </Link>
@@ -211,6 +216,6 @@ export function RevisionsPage() {
           )}
         </Card>
       )}
-    </>
+    </div>
   );
 }
