@@ -4,7 +4,6 @@ import { useAuth } from "../auth/AuthContext";
 import { RoleGate } from "../auth/RoleGate";
 import type { Role } from "../api/types";
 import { Breadcrumbs } from "./Breadcrumbs";
-import { HealthBadge } from "./HealthBadge";
 import "./AppLayout.css";
 
 const roleLabels: Record<Role, string> = {
@@ -14,7 +13,6 @@ const roleLabels: Record<Role, string> = {
 };
 
 const routeLabels: Record<string, string> = {
-  "/": "Главная",
   "/login": "Вход",
   "/products": "Изделия",
   "/revisions": "Ревизии",
@@ -37,14 +35,10 @@ export function AppLayout() {
     location.pathname.split("/").filter(Boolean).join(" / ");
 
   const breadcrumbItems =
-    location.pathname === "/"
-      ? [{ label: "Главная" }]
-      : [
-          { label: "Главная", path: "/" },
-          { label: currentLabel },
-        ];
+    location.pathname === "/" ? [] : [{ label: currentLabel }];
 
   const showLayoutBreadcrumbs =
+    breadcrumbItems.length > 0 &&
     !/^\/(products|revisions)\/\d+(\/graph|\/report)?$/.test(
       location.pathname,
     );
@@ -57,11 +51,26 @@ export function AppLayout() {
             <Link to="/" className="home-icon" title="На главную">
               <span className="home-symbol">⌂</span>
             </Link>
-            <Navbar.Brand as={Link} to="/" className="navbar-title">
-              FMEA System
-            </Navbar.Brand>
+            <span className="navbar-title">FMEA System</span>
+            <Navbar.Collapse id="main-nav" className="navbar-collapse">
+              <Nav className="main-nav-links">
+                <Nav.Link as={Link} to="/products">
+                  Изделия
+                </Nav.Link>
+                <Nav.Link as={Link} to="/revisions">
+                  Ревизии
+                </Nav.Link>
+                <Nav.Link as={Link} to="/reports">
+                  Отчёты
+                </Nav.Link>
+                <RoleGate roles={["admin"]}>
+                  <Nav.Link as={Link} to="/audit">
+                    Аудит
+                  </Nav.Link>
+                </RoleGate>
+              </Nav>
+            </Navbar.Collapse>
             <div className="navbar-actions">
-              <HealthBadge />
               {user && (
                 <Dropdown align="end">
                   <Dropdown.Toggle
@@ -69,7 +78,9 @@ export function AppLayout() {
                     size="sm"
                     id="user-menu"
                   >
-                    {user.email} · {roleLabels[user.role]}
+                    <span className="navbar-user-label">
+                      {user.email} · {roleLabels[user.role]}
+                    </span>
                   </Dropdown.Toggle>
                   <Dropdown.Menu>
                     <Dropdown.ItemText>
@@ -81,29 +92,8 @@ export function AppLayout() {
                 </Dropdown>
               )}
             </div>
+            <Navbar.Toggle aria-controls="main-nav" />
           </div>
-          <Navbar.Toggle aria-controls="main-nav" />
-          <Navbar.Collapse id="main-nav">
-            <Nav className="main-nav-links">
-              <Nav.Link as={Link} to="/">
-                Главная
-              </Nav.Link>
-              <Nav.Link as={Link} to="/products">
-                Изделия
-              </Nav.Link>
-              <Nav.Link as={Link} to="/revisions">
-                Ревизии
-              </Nav.Link>
-              <Nav.Link as={Link} to="/reports">
-                Отчёты
-              </Nav.Link>
-              <RoleGate roles={["admin"]}>
-                <Nav.Link as={Link} to="/audit">
-                  Аудит
-                </Nav.Link>
-              </RoleGate>
-            </Nav>
-          </Navbar.Collapse>
         </Container>
       </Navbar>
 
