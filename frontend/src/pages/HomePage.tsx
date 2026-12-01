@@ -1,14 +1,6 @@
 import { Col, Container, Row } from "react-bootstrap";
 import { Link } from "react-router-dom";
-import { useAuth } from "../auth/AuthContext";
-import { HealthBadge } from "../components/HealthBadge";
 import "./HomePage.css";
-
-const roleLabels = {
-  engineer: "Инженер-конструктор",
-  quality: "Менеджер по качеству",
-  admin: "Администратор",
-} as const;
 
 const backendFeatures = [
   "Каталог изделий, исполнений и компонентов",
@@ -32,15 +24,10 @@ const frontendSteps = [
 ];
 
 export function HomePage() {
-  const { user } = useAuth();
-
   return (
     <>
       <div className="home-page">
         <Container className="text-center">
-          <div className="home-health">
-            <HealthBadge />
-          </div>
           <h1 className="home-title">FMEA System</h1>
           <p className="home-subtitle">
             Анализ видов и последствий отказов медицинских изделий
@@ -48,11 +35,6 @@ export function HomePage() {
           <Link to="/products">
             <button className="home-button">Открыть каталог</button>
           </Link>
-          {user && (
-            <div className="home-user">
-              {user.email} · {roleLabels[user.role]}
-            </div>
-          )}
         </Container>
       </div>
 

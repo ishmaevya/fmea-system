@@ -9,12 +9,6 @@
   border-radius: 8px;
 }
 
-.home-health {
-  display: flex;
-  justify-content: flex-end;
-  margin-bottom: 1rem;
-}
-
 .home-title {
   font-size: 3rem;
   font-weight: 700;
@@ -44,12 +38,6 @@
   background-color: var(--fmea-blue-dark);
   border-color: var(--fmea-blue-dark);
   color: #ffffff;
-}
-
-.home-user {
-  margin-top: 2rem;
-  color: rgba(255, 255, 255, 0.85);
-  font-size: 0.95rem;
 }
 
 .home-section-title {
