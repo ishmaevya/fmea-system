@@ -1,0 +1,81 @@
+export interface LlmSuggestionInput {
+  product_code: string;
+  product_name: string;
+  component_code: string;
+  component_name: string;
+  component_type: string;
+  component_description?: string;
+  hints?: string;
+  count?: number;
+}
+
+export interface LlmPromptMessage {
+  role: "system" | "user";
+  content: string;
+}
+
+const EXAMPLE_RESPONSE = [
+  {
+    failure_mode: "Потеря герметичности корпуса",
+    failure_cause: "Деградация уплотнительного кольца",
+    failure_effect: "Попадание жидкости в электронный блок",
+    severity: 8,
+    occurrence: 4,
+    detection: 5,
+    recommended_action:
+      "Проверить ресурс уплотнения и добавить контроль герметичности",
+    source_reference: "Локальная модель WebLLM (проверить инженером)",
+  },
+];
+
+function getFailureModeCount(count?: number): number {
+  if (!Number.isFinite(count)) {
+    return 3;
+  }
+
+  return Math.min(5, Math.max(1, Math.round(count ?? 3)));
+}
+
+export function buildLlmPromptMessages(
+  input: LlmSuggestionInput,
+): LlmPromptMessage[] {
+  const count = getFailureModeCount(input.count);
+  const hints = input.hints?.trim() || "No additional hints provided.";
+
+  const system = [
+    "You are an FMEA assistant for a medical device quality management system.",
+    "Analyze the component and propose realistic potential failure modes for a risk analysis.",
+    "Return ONLY a valid JSON array. Do not use markdown fences. Do not add commentary before or after the JSON.",
+    `Return between 1 and ${count} failure mode objects.`,
+    "Each object must contain exactly these keys:",
+    "failure_mode, failure_cause, failure_effect, severity, occurrence, detection, recommended_action, source_reference.",
+    "severity, occurrence, and detection must be integers from 1 to 10.",
+    "Use occurrence as probability of the cause occurring.",
+    "Use failure_effect as the patient or system effect. Do not use a separate patient_effect key.",
+    "Keep the array sorted by severity and occurrence risk from highest to lowest.",
+    "Avoid duplicate failure modes.",
+    "Write failure_mode, failure_cause, failure_effect, recommended_action, and source_reference strictly in Russian language.",
+    'Set source_reference to "Локальная модель WebLLM (проверить инженером)".',
+  ].join("\n");
+
+  const user = [
+    "Component context:",
+    `Product code: ${input.product_code}`,
+    `Product name: ${input.product_name}`,
+    `Component code: ${input.component_code}`,
+    `Component name: ${input.component_name}`,
+    `Component type: ${input.component_type}`,
+    `Component description: ${input.component_description?.trim() || "Not specified."}`,
+    `Additional hints: ${hints}`,
+    "",
+    "Few-shot example of the required JSON shape:",
+    JSON.stringify(EXAMPLE_RESPONSE, null, 2),
+    "",
+    "Return the JSON array now.",
+  ].join("\n");
+
+  return [
+    { role: "system", content: system },
+    { role: "user", content: user },
+  ];
+}
