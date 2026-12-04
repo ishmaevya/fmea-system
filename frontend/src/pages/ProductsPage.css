@@ -1,0 +1,15 @@
+.products-page {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.products-empty {
+  margin-top: 2rem;
+}
+
+.products-pagination {
+  background-color: #ffffff;
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}

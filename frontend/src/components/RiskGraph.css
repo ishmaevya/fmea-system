@@ -1,0 +1,81 @@
+.risk-graph {
+  height: 560px;
+  border: 2px solid var(--fmea-navy);
+  border-radius: 8px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.risk-node {
+  min-width: 190px;
+  padding: 0.75rem;
+  border: 2px solid var(--fmea-navy);
+  border-radius: 8px;
+  background-color: #ffffff;
+  text-align: center;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+.risk-node-low {
+  border-color: var(--fmea-navy);
+}
+
+.risk-node-medium {
+  border-color: var(--fmea-blue);
+}
+
+.risk-node-high {
+  border-color: #f59e0b;
+}
+
+.risk-node-critical {
+  border-color: var(--fmea-danger);
+}
+
+.risk-node-code {
+  font-weight: 700;
+  color: var(--fmea-navy);
+}
+
+.risk-node-mode {
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+  color: var(--fmea-text);
+}
+
+.risk-node-rpn {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--fmea-muted);
+}
+
+.risk-graph .react-flow__handle {
+  width: 8px;
+  height: 8px;
+  background-color: var(--fmea-navy);
+}
+
+.risk-edge .react-flow__edge-path {
+  stroke: var(--fmea-navy);
+  stroke-width: 2;
+}
+
+.risk-edge-affects .react-flow__edge-path {
+  stroke: var(--fmea-blue);
+}
+
+.risk-edge-mitigates .react-flow__edge-path {
+  stroke: var(--fmea-muted);
+  stroke-dasharray: 6;
+}
+
+.risk-graph .react-flow__edge-text {
+  font-size: 11px;
+  font-weight: 600;
+  fill: var(--fmea-navy);
+}
+
+.risk-graph .react-flow__edge-textbg {
+  fill: #ffffff;
+}

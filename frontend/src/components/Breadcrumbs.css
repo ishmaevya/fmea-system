@@ -1,0 +1,24 @@
+.custom-breadcrumbs {
+  margin-bottom: 20px;
+  font-size: 14px;
+  color: var(--fmea-muted);
+  text-align: left;
+}
+
+.breadcrumb-link {
+  color: var(--fmea-navy);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.breadcrumb-link:hover {
+  text-decoration: underline;
+}
+
+.breadcrumb-current {
+  color: #999999;
+}
+
+.breadcrumb-separator {
+  color: #999999;
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
-import { Badge, Spinner } from "react-bootstrap";
+import { Spinner } from "react-bootstrap";
 import { fetchHealth, type HealthResponse } from "../api/health";
+import "./HealthBadge.css";
 
 type HealthState =
   | { kind: "loading" }
@@ -23,7 +24,8 @@ export function HealthBadge() {
         if (!cancelled) {
           setState({
             kind: "error",
-            message: error instanceof Error ? error.message : "Неизвестная ошибка",
+            message:
+              error instanceof Error ? error.message : "Неизвестная ошибка",
           });
         }
       });
@@ -35,20 +37,24 @@ export function HealthBadge() {
 
   if (state.kind === "loading") {
     return (
-      <Badge bg="secondary">
-        <Spinner animation="border" size="sm" className="me-2" />
+      <span className="health-badge health-loading">
+        <Spinner animation="border" size="sm" />
         Проверка API
-      </Badge>
+      </span>
     );
   }
 
   if (state.kind === "error") {
-    return <Badge bg="danger">API недоступен</Badge>;
+    return <span className="health-badge health-error">API недоступен</span>;
   }
 
   return (
-    <Badge bg={state.data.status === "ok" ? "success" : "warning"}>
+    <span
+      className={`health-badge ${
+        state.data.status === "ok" ? "health-ok" : "health-warn"
+      }`}
+    >
       API: {state.data.status} · v{state.data.version}
-    </Badge>
+    </span>
   );
 }

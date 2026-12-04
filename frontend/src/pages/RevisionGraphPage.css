@@ -1,0 +1,46 @@
+.revision-graph-page {
+  padding-top: 1rem;
+  padding-bottom: 2rem;
+}
+
+.revision-graph-page .filter-panel > .card-body {
+  padding: 0;
+}
+
+.revision-graph-page .table-panel > .card-body {
+  padding: 1.5rem;
+}
+
+.revision-graph-empty {
+  color: var(--fmea-muted);
+  margin: 0;
+}
+
+.dependency-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.dependency-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.75rem;
+  border: 1px solid var(--fmea-border);
+  border-left: 4px solid var(--fmea-navy);
+  border-radius: 8px;
+}
+
+.dependency-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+
+.dependency-item-description {
+  color: var(--fmea-muted);
+  font-size: 0.85rem;
+}

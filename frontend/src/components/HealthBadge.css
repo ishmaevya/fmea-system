@@ -1,0 +1,26 @@
+.health-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 4px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.health-loading {
+  background-color: rgba(255, 255, 255, 0.2);
+}
+
+.health-ok {
+  background-color: rgba(255, 255, 255, 0.18);
+}
+
+.health-error {
+  background-color: var(--fmea-danger);
+}
+
+.health-warn {
+  background-color: #f59e0b;
+}

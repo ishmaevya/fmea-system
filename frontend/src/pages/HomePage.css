@@ -1,0 +1,79 @@
+.home-page {
+  min-height: 60vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--fmea-deep);
+  color: #ffffff;
+  padding: 2rem;
+  border-radius: 8px;
+}
+
+.home-title {
+  font-size: 3rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: #ffffff;
+}
+
+.home-subtitle {
+  font-size: 1.25rem;
+  margin-bottom: 3rem;
+  color: rgba(255, 255, 255, 0.8);
+}
+
+.home-button {
+  background-color: var(--fmea-blue);
+  border-color: var(--fmea-blue);
+  color: #ffffff;
+  font-size: 1.1rem;
+  padding: 0.75rem 2rem;
+  border-radius: 8px;
+  font-weight: 600;
+  text-transform: uppercase;
+  transition: background-color 0.2s;
+}
+
+.home-button:hover {
+  background-color: var(--fmea-blue-dark);
+  border-color: var(--fmea-blue-dark);
+  color: #ffffff;
+}
+
+.home-section-title {
+  color: var(--fmea-navy);
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin-bottom: 1rem;
+}
+
+.home-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.home-list li {
+  padding: 0.5rem 0;
+  border-bottom: 1px solid rgba(44, 62, 80, 0.15);
+}
+
+.home-list li:last-child {
+  border-bottom: none;
+}
+
+.home-step {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.home-step-done {
+  color: var(--fmea-navy);
+  font-weight: 700;
+}
+
+.home-step-todo {
+  color: var(--fmea-muted);
+}
