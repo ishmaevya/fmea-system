@@ -37,18 +37,23 @@ export function ProductCard({ product, onArchive }: ProductCardProps) {
             <span>ревизии</span>
           </div>
         </div>
-        <Link to={`/products/${product.id}`} className="fmea-button product-card-button">
-          Подробнее
-        </Link>
-        {product.status === "active" && onArchive && (
-          <button
-            type="button"
-            className="product-card-archive"
-            onClick={() => onArchive(product)}
+        <div className="product-card-actions">
+          <Link
+            to={`/products/${product.id}`}
+            className="fmea-button product-card-button"
           >
-            Архивировать
-          </button>
-        )}
+            Подробнее
+          </Link>
+          {product.status === "active" && onArchive && (
+            <button
+              type="button"
+              className="fmea-button fmea-button-danger product-card-button"
+              onClick={() => onArchive(product)}
+            >
+              Архивировать
+            </button>
+          )}
+        </div>
       </Card.Body>
     </Card>
   );
