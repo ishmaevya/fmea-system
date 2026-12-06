@@ -302,6 +302,20 @@ export interface SuggestionInput {
   hints?: string;
 }
 
+export interface ApplyLocalSuggestionInput {
+  component: number;
+  failure_mode: string;
+  failure_cause: string;
+  failure_effect: string;
+  severity: number;
+  occurrence: number;
+  detection: number;
+  recommended_action?: string;
+  source_reference?: string;
+  model_name: string;
+  prompt?: string;
+}
+
 export interface ReportRevision {
   id: number;
   product: number;

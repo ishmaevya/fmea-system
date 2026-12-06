@@ -18,6 +18,7 @@ import { useAuth } from "../auth/AuthContext";
 import { RoleGate } from "../auth/RoleGate";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
+import { LocalAiAssistant } from "../components/LocalAiAssistant";
 import { SuggestionsPanel } from "../components/SuggestionsPanel";
 import {
   ActionPriorityBadge,
@@ -88,6 +89,7 @@ export function RevisionPage() {
   const [components, setComponents] = useState<Component[]>([]);
   const [items, setItems] = useState<EditableItem[]>([]);
   const [deletedIds, setDeletedIds] = useState<number[]>([]);
+  const [dirty, setDirty] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
@@ -119,6 +121,7 @@ export function RevisionPage() {
           setItems(itemsData.results.map(toEditableItem));
           setComponents(componentsData.results);
           setDeletedIds([]);
+          setDirty(false);
         }
       })
       .catch((cause: unknown) => {
@@ -145,6 +148,7 @@ export function RevisionPage() {
       (user?.role === "quality" || user?.role === "admin"));
 
   const updateItem = (index: number, patch: Partial<EditableItem>) => {
+    setDirty(true);
     setItems((current) =>
       current.map((item, itemIndex) =>
         itemIndex === index ? { ...item, ...patch } : item,
@@ -153,6 +157,7 @@ export function RevisionPage() {
   };
 
   const handleAddItem = () => {
+    setDirty(true);
     const firstActive = components.find((component) => component.is_active);
     setItems((current) => [
       ...current,
@@ -161,6 +166,7 @@ export function RevisionPage() {
   };
 
   const handleRemoveItem = (index: number) => {
+    setDirty(true);
     const item = items[index];
     if (item.id) {
       setDeletedIds((current) => [...current, item.id as number]);
@@ -194,6 +200,7 @@ export function RevisionPage() {
       setNotice(
         `Сохранено: создано ${response.created}, обновлено ${response.updated}, удалено ${response.deleted}`,
       );
+      setDirty(false);
       reload();
     } catch (cause) {
       setSaveError(getErrorMessage(cause));
@@ -633,10 +640,22 @@ export function RevisionPage() {
         </Card>
       </Form>
 
+      {canEdit && (
+        <LocalAiAssistant
+          revisionId={revision.id}
+          productCode={revision.product_code}
+          productName={revision.product_name}
+          components={components}
+          canEdit={Boolean(canEdit)}
+          hasUnsavedChanges={dirty}
+          onApplied={reload}
+        />
+      )}
+
       <SuggestionsPanel
-        revisionId={revisionId}
+        revisionId={revision.id}
         components={components}
-        canEdit={canEdit}
+        canEdit={Boolean(canEdit)}
         onItemsChanged={reload}
       />
     </div>
