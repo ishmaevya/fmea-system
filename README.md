@@ -46,16 +46,9 @@ fmea-system/
 
 ```bash
 cp .env.example .env
-docker compose up --build -d
-docker compose exec backend python manage.py seed_demo
-```
-
-Миграции backend применяет автоматически при старте контейнера. Если `make` установлен (macOS/Linux), можно использовать `make up`, `make seed` — они вызывают те же команды.
-
-MinIO по умолчанию отключён: вложения складываются в `backend/media`. Чтобы включить S3-хранилище (MinIO), запускайте стек с дополнительным compose-файлом:
-
-```bash
-docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d
+make up
+make migrate
+make seed
 ```
 
 После запуска:
@@ -67,7 +60,7 @@ docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d
 | Swagger | http://localhost:8000/api/docs/ |
 | OpenAPI schema | http://localhost:8000/api/schema/ |
 | Admin | http://localhost:8000/admin/ |
-| MinIO Console | http://localhost:9001 (только в S3-режиме) |
+| MinIO Console | http://localhost:9001 |
 
 Демо-пользователи после `make seed`:
 
