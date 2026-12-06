@@ -27,6 +27,7 @@ from .models import (
 )
 from .reports import build_report, build_xlsx
 from .serializers import (
+    ApplyLocalSuggestionSerializer,
     AttachmentSerializer,
     AttachmentUploadSerializer,
     AuditLogSerializer,
@@ -56,6 +57,7 @@ ACTION_PERMISSIONS = {
     "create": IsEngineerOrAbove,
     "clone": IsEngineerOrAbove,
     "submit": IsEngineerOrAbove,
+    "apply_local_suggestion": IsEngineerOrAbove,
     "approve": IsQualityOrAdmin,
     "reject": IsQualityOrAdmin,
     "archive": IsAdminRole,
@@ -260,6 +262,25 @@ class RevisionViewSet(
                 "updated": result["updated"],
                 "deleted": result["deleted"],
             }
+        )
+
+    @extend_schema(
+        tags=["Подсказки LLM"],
+        summary="Применить локальное WebLLM-предложение",
+        request=ApplyLocalSuggestionSerializer,
+        responses={201: FMEAItemSerializer},
+    )
+    @action(detail=True, methods=["post"], url_path="apply-local-suggestion")
+    def apply_local_suggestion(self, request, pk=None):
+        revision = self.get_object()
+        context = self.get_serializer_context()
+        context["revision"] = revision
+        serializer = ApplyLocalSuggestionSerializer(data=request.data, context=context)
+        serializer.is_valid(raise_exception=True)
+        item = serializer.save()
+        return Response(
+            FMEAItemSerializer(item, context=self.get_serializer_context()).data,
+            status=status.HTTP_201_CREATED,
         )
 
     @extend_schema(

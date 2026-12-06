@@ -5,7 +5,7 @@ from apps.catalog.models import Component, MedicalProduct, ProductVariant
 
 from .attachments import get_download_url, save_attachment, validate_attachment_file
 from .audit import log_action
-from .llm import create_suggestion
+from .llm import apply_local_suggestion, create_suggestion
 from .models import (
     Attachment,
     AuditLog,
@@ -510,6 +510,57 @@ class SuggestionSerializer(serializers.ModelSerializer):
             "created_at",
         )
         read_only_fields = fields
+
+
+class ApplyLocalSuggestionSerializer(serializers.Serializer):
+    component = serializers.PrimaryKeyRelatedField(queryset=Component.objects.all())
+    failure_mode = serializers.CharField(max_length=255, allow_blank=False, trim_whitespace=True)
+    failure_cause = serializers.CharField(allow_blank=False, trim_whitespace=True)
+    failure_effect = serializers.CharField(allow_blank=False, trim_whitespace=True)
+    severity = serializers.IntegerField(min_value=1, max_value=10)
+    occurrence = serializers.IntegerField(min_value=1, max_value=10)
+    detection = serializers.IntegerField(min_value=1, max_value=10)
+    recommended_action = serializers.CharField(
+        required=False, allow_blank=True, trim_whitespace=True
+    )
+    source_reference = serializers.CharField(
+        required=False, allow_blank=True, trim_whitespace=True, max_length=255
+    )
+    model_name = serializers.CharField(max_length=100, allow_blank=False, trim_whitespace=True)
+    prompt = serializers.CharField(required=False, allow_blank=True, trim_whitespace=True)
+
+    def validate(self, attrs):
+        revision = self.context.get("revision")
+        if revision is None:
+            raise serializers.ValidationError({"detail": "Ревизия не определена"})
+
+        component = attrs["component"]
+        if component.product_id != revision.product_id:
+            raise serializers.ValidationError(
+                {"component": "Компонент должен принадлежать изделию ревизии"}
+            )
+
+        return attrs
+
+    def create(self, validated_data):
+        request = self.context["request"]
+        revision = self.context["revision"]
+        return apply_local_suggestion(
+            revision=revision,
+            component=validated_data["component"],
+            user=request.user,
+            failure_mode=validated_data["failure_mode"],
+            failure_cause=validated_data["failure_cause"],
+            failure_effect=validated_data["failure_effect"],
+            severity=validated_data["severity"],
+            occurrence=validated_data["occurrence"],
+            detection=validated_data["detection"],
+            recommended_action=validated_data.get("recommended_action", ""),
+            source_reference=validated_data.get("source_reference", ""),
+            model_name=validated_data["model_name"],
+            prompt=validated_data.get("prompt", ""),
+            request=request,
+        )
 
 
 class ReportQuerySerializer(serializers.Serializer):
