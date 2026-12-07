@@ -2,7 +2,6 @@ import { Card } from "react-bootstrap";
 import { Link } from "react-router-dom";
 import type { Product } from "../api/types";
 import { ProductStatusBadge } from "./StatusBadges";
-import { formatDate } from "../utils/format";
 import "./ProductCard.css";
 
 interface ProductCardProps {
@@ -19,10 +18,6 @@ export function ProductCard({ product, onArchive }: ProductCardProps) {
       </div>
       <Card.Body className="product-card-body">
         <Card.Title className="product-card-title">{product.name}</Card.Title>
-        <div className="product-card-meta">
-          <span>{product.manufacturer || "Изготовитель не указан"}</span>
-          <span>Обновлено: {formatDate(product.updated_at)}</span>
-        </div>
         <div className="product-card-stats">
           <div>
             <strong>{product.variants_count}</strong>
