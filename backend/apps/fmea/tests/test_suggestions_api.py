@@ -167,3 +167,104 @@ def test_list_filters_suggestions(api_client, engineer, revision, component):
     )
     assert rejected.json()["count"] == 1
     assert rejected.json()["results"][0]["id"] == second.json()["id"]
+
+
+def apply_local_suggestion(api_client, user, revision, component, **extra):
+    api_client.force_authenticate(user)
+    payload = {
+        "component": component.pk,
+        "failure_mode": "Локальный отказ",
+        "failure_cause": "Локальная причина",
+        "failure_effect": "Локальное последствие",
+        "severity": 8,
+        "occurrence": 4,
+        "detection": 5,
+        "recommended_action": "Проверить узел",
+        "source_reference": "WebLLM local",
+        "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+        "prompt": "test prompt",
+        **extra,
+    }
+    return api_client.post(
+        f"/api/revisions/{revision.pk}/apply-local-suggestion/",
+        payload,
+        format="json",
+    )
+
+
+@pytest.mark.django_db
+def test_apply_local_suggestion_creates_item_and_audit(api_client, engineer, revision, component):
+    response = apply_local_suggestion(api_client, engineer, revision, component)
+
+    assert response.status_code == 201
+    data = response.json()
+    assert data["source"] == ItemSource.LLM
+    assert data["component"] == component.pk
+    assert data["revision"] == revision.pk
+    assert data["rpn"] == 160
+
+    suggestion = LLMSuggestion.objects.get(applied_item_id=data["id"])
+    assert suggestion.provider == "webllm"
+    assert suggestion.model_name == "Qwen2.5-1.5B-Instruct-q4f16_1-MLC"
+    assert suggestion.status == SuggestionStatus.APPLIED
+    assert suggestion.prompt == "test prompt"
+    assert suggestion.response["suggestions"][0]["failure_mode"] == "Локальный отказ"
+    assert AuditLog.objects.filter(
+        action="apply", entity_type="LLMSuggestion", entity_id=str(suggestion.pk)
+    ).exists()
+    assert AuditLog.objects.filter(
+        action="request", entity_type="LLMSuggestion", entity_id=str(suggestion.pk)
+    ).exists()
+
+
+@pytest.mark.django_db
+def test_apply_local_suggestion_respects_revision_permissions(
+    api_client, engineer, quality, revision, component
+):
+    revision.status = RevisionStatus.REVIEW
+    revision.save(update_fields=["status"])
+
+    denied = apply_local_suggestion(api_client, engineer, revision, component)
+    assert denied.status_code == 403
+
+    allowed = apply_local_suggestion(api_client, quality, revision, component)
+    assert allowed.status_code == 201
+
+
+@pytest.mark.django_db
+def test_apply_local_suggestion_rejects_foreign_component(api_client, engineer, revision):
+    other_product = MedicalProduct.objects.create(
+        code="HUM-002", name="Другое изделие", manufacturer="", created_by=engineer
+    )
+    other_component = Component.objects.create(
+        product=other_product, code="OTHER", name="Другой компонент"
+    )
+
+    response = apply_local_suggestion(api_client, engineer, revision, other_component)
+
+    assert response.status_code == 400
+    assert "component" in response.json()
+    assert LLMSuggestion.objects.count() == 0
+    assert FMEAItem.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_apply_local_suggestion_rejects_invalid_scores(api_client, engineer, revision, component):
+    response = apply_local_suggestion(api_client, engineer, revision, component, severity=11)
+
+    assert response.status_code == 400
+    assert "severity" in response.json()
+    assert LLMSuggestion.objects.count() == 0
+    assert FMEAItem.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_apply_local_suggestion_rejects_approved_revision(api_client, engineer, revision, component):
+    revision.status = RevisionStatus.APPROVED
+    revision.save(update_fields=["status"])
+
+    response = apply_local_suggestion(api_client, engineer, revision, component)
+
+    assert response.status_code == 403
+    assert LLMSuggestion.objects.count() == 0
+    assert FMEAItem.objects.count() == 0

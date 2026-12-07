@@ -99,12 +99,38 @@ Ordering: `rpn`, `severity`, `occurrence`, `detection`, `action_priority`, `crea
 | Метод | Путь | Доступ | Описание |
 |---|---|---|---|
 | GET | `/api/suggestions/` | auth | Список подсказок. Фильтры `product`, `revision`, `component`, `status`, `provider`. |
-| POST | `/api/suggestions/` | engineer+ | Запрос подсказки: `revision`, `component`, optional `hints`. |
+| POST | `/api/suggestions/` | engineer+ | Запрос server-side подсказки (stub): `revision`, `component`, optional `hints`. |
 | GET | `/api/suggestions/{id}/` | auth | Детали подсказки. |
-| POST | `/api/suggestions/{id}/apply/` | engineer+ | Создаёт `FMEAItem` с `source=llm`, `status` подсказки -> `applied`. |
+| POST | `/api/suggestions/{id}/apply/` | engineer+ | Применяет сохранённую подсказку: создаёт `FMEAItem` с `source=llm`, `status` подсказки -> `applied`. |
 | POST | `/api/suggestions/{id}/reject/` | engineer+/author | `status` -> `rejected`. |
+| POST | `/api/revisions/{id}/apply-local-suggestion/` | engineer+ | Явное применение локального WebLLM-предложения в ревизию. |
 
-Текущий provider: `stub`, `model_name=rule-based-demo-v1`. Ответ содержит `disclaimer`, что это демонстрационная заглушка.
+`POST /api/revisions/{id}/apply-local-suggestion/` payload:
+
+```json
+{
+  "component": 1,
+  "failure_mode": "...",
+  "failure_cause": "...",
+  "failure_effect": "...",
+  "severity": 8,
+  "occurrence": 4,
+  "detection": 5,
+  "recommended_action": "...",
+  "source_reference": "...",
+  "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+  "prompt": "optional prompt metadata"
+}
+```
+
+Правила:
+- endpoint доступен только для редактируемой ревизии (`draft`; в `review` — quality/admin по общим правилам);
+- компонент должен принадлежать изделию ревизии;
+- `severity/occurrence/detection` — целые 1..10;
+- `provider` клиент не передаёт: сервер фиксирует `webllm`;
+- backend создаёт `LLMSuggestion(provider=webllm, status=applied)` + `FMEAItem(source=llm)` и пишет audit.
+
+Текущие providers: `stub` (`model_name=rule-based-demo-v1`, только API/демо — в UI не используется) и `webllm` (модель передаёт frontend, панель «Локальный ИИ»). Stub-ответ содержит `disclaimer`, что это демонстрационная заглушка.
 
 ## Отчёты
 

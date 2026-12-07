@@ -281,7 +281,7 @@ draft --submit--> review --approve--> approved --archive--> archived
 
 ### 4.9 LLMSuggestion
 
-Предложение, сгенерированное LLM-провайдером (в MVP — заглушкой).
+Предложение, сгенерированное LLM-провайдером (в MVP — rule-based stub или локальный WebLLM в браузере).
 
 | Поле | Тип | Ограничения | Описание |
 |---|---|---|---|
@@ -291,7 +291,7 @@ draft --submit--> review --approve--> approved --archive--> archived
 | `component_id` | FK `Component` | not null, cascade | Компонент |
 | `prompt` | text | not null | Запрос |
 | `response` | jsonb | not null | Структурированные предложения |
-| `provider` | varchar(50) | not null | `stub`, позже `webllm` / `rag` |
+| `provider` | varchar(50) | not null | `stub`, `webllm`; позже `rag`/внешний API |
 | `model_name` | varchar(100) | blank | Название модели |
 | `status` | enum `SuggestionStatus` | default `new` | Статус |
 | `created_by` | FK `User` | not null, protect | Автор запроса |
@@ -320,6 +320,7 @@ draft --submit--> review --approve--> approved --archive--> archived
 Правила:
 - Предложение не создаёт пункт FMEA автоматически.
 - При применении создаётся `FMEAItem` с `source=llm`, а предложение получает ссылку `applied_item_id`.
+- Для WebLLM генерация происходит в браузере; backend получает только явно подтверждённое предложение через endpoint применения.
 - Связь односторонняя: `LLMSuggestion -> FMEAItem`, обратного внешнего ключа нет, чтобы избежать циклической зависимости миграций.
 - Отклонённое предложение сохраняется для аудита.
 

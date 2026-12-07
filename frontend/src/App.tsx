@@ -19,6 +19,11 @@ const RevisionGraphPage = lazy(async () => {
   return { default: module.RevisionGraphPage };
 });
 
+const TestLLMPage = lazy(async () => {
+  const module = await import("./pages/TestLLMPage");
+  return { default: module.TestLLMPage };
+});
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -45,6 +50,7 @@ export default function App() {
                   path="/revisions/:revisionId/report"
                   element={<RevisionReportPage />}
                 />
+                <Route path="/test-llm" element={<TestLLMPage />} />
                 <Route path="/audit" element={<AuditPage />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

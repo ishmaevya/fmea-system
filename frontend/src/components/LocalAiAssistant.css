@@ -1,0 +1,22 @@
+.local-ai-panel {
+  margin-top: 2rem;
+}
+
+.local-ai-panel > .card-body {
+  padding: 1.5rem;
+}
+
+.local-ai-raw {
+  margin: 0;
+  padding: 16px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background: #f7f7f5;
+  color: #283126;
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow: auto;
+}

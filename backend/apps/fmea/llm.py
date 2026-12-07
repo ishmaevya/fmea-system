@@ -19,6 +19,7 @@ from .services import ensure_revision_editable
 
 PROVIDER = "stub"
 MODEL_NAME = "rule-based-demo-v1"
+WEBLLM_PROVIDER = "webllm"
 
 
 def build_prompt(revision: FMEARevision, component: Component, hints: str = "") -> str:
@@ -50,6 +51,34 @@ def build_response(component: Component) -> dict:
                     "Проверить проектную документацию и добавить контроль параметра"
                 ),
                 "source_reference": "Демонстрационная LLM-заглушка",
+            }
+        ],
+    }
+
+
+def build_local_response(
+    *,
+    failure_mode: str,
+    failure_cause: str,
+    failure_effect: str,
+    severity: int,
+    occurrence: int,
+    detection: int,
+    recommended_action: str,
+    source_reference: str,
+) -> dict:
+    return {
+        "disclaimer": "Локальная модель WebLLM. Результат требует проверки инженером.",
+        "suggestions": [
+            {
+                "failure_mode": failure_mode,
+                "failure_cause": failure_cause,
+                "failure_effect": failure_effect,
+                "severity": severity,
+                "occurrence": occurrence,
+                "detection": detection,
+                "recommended_action": recommended_action,
+                "source_reference": source_reference,
             }
         ],
     }
@@ -127,6 +156,65 @@ def apply_suggestion(suggestion: LLMSuggestion, *, user: User, request=None) -> 
         request=request,
     )
     return item
+
+
+@transaction.atomic
+def apply_local_suggestion(
+    *,
+    revision: FMEARevision,
+    component: Component,
+    user: User,
+    failure_mode: str,
+    failure_cause: str,
+    failure_effect: str,
+    severity: int,
+    occurrence: int,
+    detection: int,
+    recommended_action: str = "",
+    source_reference: str = "",
+    model_name: str,
+    prompt: str = "",
+    request=None,
+) -> FMEAItem:
+    ensure_revision_editable(revision, user)
+
+    if component.product_id != revision.product_id:
+        raise ValidationError({"component": "Компонент должен принадлежать изделию ревизии"})
+
+    suggestion = LLMSuggestion.objects.create(
+        product=revision.product,
+        revision=revision,
+        component=component,
+        prompt=prompt,
+        response=build_local_response(
+            failure_mode=failure_mode,
+            failure_cause=failure_cause,
+            failure_effect=failure_effect,
+            severity=severity,
+            occurrence=occurrence,
+            detection=detection,
+            recommended_action=recommended_action,
+            source_reference=source_reference,
+        ),
+        provider=WEBLLM_PROVIDER,
+        model_name=model_name,
+        status=SuggestionStatus.NEW,
+        created_by=user,
+    )
+    log_action(
+        user=user,
+        action="request",
+        entity=suggestion,
+        payload={
+            "revision_id": revision.pk,
+            "component_id": component.pk,
+            "provider": WEBLLM_PROVIDER,
+            "model_name": model_name,
+        },
+        request=request,
+    )
+
+    return apply_suggestion(suggestion, user=user, request=request)
 
 
 @transaction.atomic

@@ -2,7 +2,7 @@
 
 Интеллектуальная система анализа видов и последствий отказов медицинских изделий.
 
-Текущий этап: **backend Этапа 3 готов**. Реализованы каталог, версионные FMEA-ревизии, пункты и связи, граф, вложения через MinIO, демонстрационная LLM-заглушка, отчёты/XLSX и журнал аудита. Frontend-интерфейс — следующий этап.
+Текущий этап: **MVP в доработке**. Backend покрывает каталог, версионные FMEA-ревизии, пункты и связи, граф, вложения, LLM-заглушку, отчёты/XLSX и журнал аудита. Frontend покрывает основной сценарий; добавлен локальный WebLLM-ассистент (браузерный, без отправки промптов в облако), требующий ручной проверки на Windows с WebGPU.
 
 ## Стек
 
@@ -46,9 +46,16 @@ fmea-system/
 
 ```bash
 cp .env.example .env
-make up
-make migrate
-make seed
+docker compose up --build -d
+docker compose exec backend python manage.py seed_demo
+```
+
+Миграции backend применяет автоматически при старте контейнера. Если `make` установлен (macOS/Linux), можно использовать `make up`, `make seed` — они вызывают те же команды.
+
+MinIO по умолчанию отключён: вложения складываются в `backend/media`. Чтобы включить S3-хранилище (MinIO), запускайте стек с дополнительным compose-файлом:
+
+```bash
+docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d
 ```
 
 После запуска:
@@ -60,7 +67,7 @@ make seed
 | Swagger | http://localhost:8000/api/docs/ |
 | OpenAPI schema | http://localhost:8000/api/schema/ |
 | Admin | http://localhost:8000/admin/ |
-| MinIO Console | http://localhost:9001 |
+| MinIO Console | http://localhost:9001 (только в S3-режиме) |
 
 Демо-пользователи после `make seed`:
 
@@ -130,7 +137,7 @@ Vite проксирует `/api` на `http://localhost:8000`.
 | Ревизии | `/api/revisions/`, `/api/revisions/{id}/clone/`, `/submit/`, `/approve/`, `/reject/`, `/archive/` |
 | Пункты и связи | `/api/items/`, `/api/revisions/{id}/items/bulk/`, `/api/dependencies/`, `/api/revisions/{id}/graph/` |
 | Вложения | `/api/attachments/`, `/api/attachments/{id}/download/` |
-| LLM-заглушка | `/api/suggestions/`, `/api/suggestions/{id}/apply/`, `/reject/` |
+| LLM | `/api/suggestions/` (демо-заглушка, только API), `/api/revisions/{id}/apply-local-suggestion/` (WebLLM) |
 | Отчёты | `/api/revisions/{id}/report/`, `/api/revisions/{id}/report/xlsx/` |
 | Аудит | `/api/audit/` (только admin) |
 
@@ -148,7 +155,7 @@ curl -X POST http://localhost:8000/api/auth/token/ \
 
 1. Войти как `engineer@example.com`, открыть список изделий и карточку `HUM-001`.
 2. Создать черновую ревизию или клонировать существующую, добавить пункт FMEA, проверить пересчёт RPN.
-3. Запросить LLM-подсказку для компонента и применить её.
+3. Сгенерировать подсказку в панели «Локальный ИИ (WebLLM)» для компонента и применить её.
 4. Отправить ревизию на проверку.
 5. Войти как `quality@example.com`, утвердить ревизию, построить отчёт и выгрузить XLSX.
 6. Войти как администратор, созданный через `createsuperuser`, открыть `/api/audit/` и проверить журнал действий.
@@ -162,6 +169,21 @@ curl -X POST http://localhost:8000/api/auth/token/ \
 - Аудит и ошибки API не содержат паролей, токенов и содержимого файлов.
 - Демо-данные анонимизированы: реальные обозначения, изготовитель и документация не используются.
 
+## Локальный ИИ-помощник (WebLLM)
+
+Во frontend добавлен экспериментальный локальный помощник на WebLLM (`/test-llm` и панель в ревизии FMEA). Генерация выполняется в браузере пользователя; в backend отправляются только явно применённые предложения.
+
+Требования:
+- Chrome или Edge 113+ с включённым WebGPU/аппаратным ускорением (рекомендуется проверка на Windows-ноутбуке с дискретным/мощным GPU).
+- Первая загрузка модели скачивает веса из CDN (`huggingface.co`, `raw.githubusercontent.com`), далее используется Cache API браузера.
+- Модель по умолчанию: `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` (~1.6 GB VRAM); fallback: `Qwen2.5-0.5B-Instruct-q4f16_1-MLC` (~0.95 GB).
+
+Ограничения:
+- Работает только в secure context (`localhost`/HTTPS). На старых iGPU/в Safari/Firefox может быть недоступен.
+- В корпоративных сетях с блокировкой CDN первая загрузка может не пройти (нужен proxy/зеркало или разрешённый доступ).
+- Подсказки не применяются автоматически: инженер проверяет текст и нажимает «Применить к FMEA».
+- API-ключи не требуются; промпты/ответы модели не отправляются на сервер при генерации.
+
 ## Следующий шаг
 
-Frontend в отдельной ветке: вход, каталог, карточка изделия, FMEA-таблица, граф связей, LLM-подсказки, отчёты с экспортом XLSX и журнал аудита. Далее — ревью и слияние PR, финальная приёмка MVP.
+Ручная проверка WebLLM на Windows (Chrome/Edge + WebGPU), затем доработка по результатам теста и merge PR `feature/webllm-assistant`.

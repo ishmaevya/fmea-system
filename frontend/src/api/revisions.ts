@@ -1,6 +1,7 @@
 import { api } from "./client";
 import type {
   ApiParams,
+  ApplyLocalSuggestionInput,
   BulkItemsInput,
   BulkItemsResponse,
   CloneRevisionInput,
@@ -181,5 +182,16 @@ export async function downloadRevisionReportXlsx(
     params,
     responseType: "blob",
   });
+  return data;
+}
+
+export async function applyLocalSuggestion(
+  revisionId: number,
+  input: ApplyLocalSuggestionInput,
+): Promise<FMEAItem> {
+  const { data } = await api.post<FMEAItem>(
+    `/revisions/${revisionId}/apply-local-suggestion/`,
+    input,
+  );
   return data;
 }
