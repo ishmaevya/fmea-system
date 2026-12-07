@@ -14,16 +14,15 @@ export interface LlmPromptMessage {
   content: string;
 }
 
-const EXAMPLE_RESPONSE = [
+const STRUCTURAL_EXAMPLE = [
   {
-    failure_mode: "Потеря герметичности корпуса",
-    failure_cause: "Деградация уплотнительного кольца",
-    failure_effect: "Попадание жидкости в электронный блок",
-    severity: 8,
-    occurrence: 4,
+    failure_mode: "<название вида отказа>",
+    failure_cause: "<причина отказа>",
+    failure_effect: "<последствие для пациента или системы>",
+    severity: 5,
+    occurrence: 5,
     detection: 5,
-    recommended_action:
-      "Проверить ресурс уплотнения и добавить контроль герметичности",
+    recommended_action: "<конкретное действие по снижению риска>",
     source_reference: "Локальная модель WebLLM (проверить инженером)",
   },
 ];
@@ -47,7 +46,7 @@ export function buildLlmPromptMessages(
     "Analyze the component and propose realistic potential failure modes for a risk analysis.",
     "Return ONLY a valid JSON array. Do not use markdown fences. Do not add commentary before or after the JSON.",
     `Return between 1 and ${count} failure mode objects.`,
-    "The example block below is only a JSON shape reference. Do NOT reuse its failure mode, cause, effect, action, or numeric values; they are unrelated to the current component.",
+    "The example block below is only a JSON shape reference. Do NOT reuse its text or numeric values; they are unrelated to the current component.",
     "Write grammatically correct Russian and do not invent words.",
     "Each object must contain exactly these keys:",
     "failure_mode, failure_cause, failure_effect, severity, occurrence, detection, recommended_action, source_reference.",
@@ -70,8 +69,14 @@ export function buildLlmPromptMessages(
     `Component description: ${input.component_description?.trim() || "Not specified."}`,
     `Additional hints: ${hints}`,
     "",
-    "FORMAT-ONLY example (do not reuse its content; different component):",
-    JSON.stringify(EXAMPLE_RESPONSE, null, 2),
+    "Structural example (use this exact JSON shape, but write NEW content specific to the component):",
+    JSON.stringify(STRUCTURAL_EXAMPLE, null, 2),
+    "IMPORTANT: Replace all <...> placeholders with actual Russian text. Do NOT copy placeholder text.",
+    "",
+    "CRITICAL: Generate completely new failure modes specific to this component.",
+    "Do NOT copy any text from examples or previous messages.",
+    "Each failure_mode must be unique and relevant to the component described above.",
+    "Choose scores yourself from 1..10 for this component; example scores are illustrative.",
     "",
     "Return the JSON array now.",
   ].join("\n");

@@ -237,7 +237,8 @@ export async function generateLlmSuggestions(
   try {
     response = await activeEngine.chat.completions.create({
       messages,
-      temperature: 0.2,
+      temperature: 0.5,
+      top_p: 0.9,
       max_tokens: 1800,
       stream: false,
     });
