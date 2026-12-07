@@ -5,7 +5,6 @@ export type RevisionStatus = "draft" | "review" | "approved" | "archived";
 export type ItemStatus = "open" | "in_progress" | "done" | "accepted";
 export type ItemSource = "manual" | "llm";
 export type DependencyType = "causes" | "affects" | "mitigates";
-export type SuggestionStatus = "new" | "applied" | "rejected";
 export type ActionPriority = "low" | "medium" | "high" | "critical";
 
 export type ApiParams = Record<string, string | number | boolean | null | undefined>;
@@ -275,31 +274,6 @@ export interface SuggestionResponse {
     recommended_action: string;
     source_reference: string;
   }>;
-}
-
-export interface Suggestion {
-  id: number;
-  product: number;
-  revision: number | null;
-  component: number;
-  component_code: string;
-  component_name: string;
-  prompt: string;
-  response: SuggestionResponse;
-  provider: string;
-  model_name: string;
-  status: SuggestionStatus;
-  status_display: string;
-  applied_item: number | null;
-  created_by: number;
-  created_by_email: string;
-  created_at: string;
-}
-
-export interface SuggestionInput {
-  revision: number;
-  component: number;
-  hints?: string;
 }
 
 export interface ApplyLocalSuggestionInput {

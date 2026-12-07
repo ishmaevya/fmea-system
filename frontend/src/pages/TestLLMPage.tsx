@@ -37,13 +37,13 @@ interface FormState {
 
 const initialForm: FormState = {
   modelId: DEFAULT_LLM_MODEL_ID,
-  productCode: "DEMO-PUMP-001",
-  productName: "Демонстрационный инфузионный насос",
-  componentCode: "PUMP-DRV",
-  componentName: "Привод насоса",
-  componentType: "mechanical",
-  componentDescription: "Шаговый двигатель с редуктором и датчиком положения.",
-  hints: "Учесть риск неточной подачи и перегрева при длительной работе.",
+  productCode: "HUM-001",
+  productName: "Увлажнитель дыхательных смесей",
+  componentCode: "HEATER",
+  componentName: "Нагреватель воды",
+  componentType: "Электрический",
+  componentDescription: "Нагреватель воды с датчиком температуры и защитным термостатом.",
+  hints: "Учесть риск перегрева, ожога и недостаточного увлажнения дыхательной смеси.",
   count: "3",
 };
 

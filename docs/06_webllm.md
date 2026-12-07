@@ -16,6 +16,8 @@
 - `frontend/src/components/LocalAiAssistant.tsx` — панель в `RevisionPage`.
 - `backend/apps/fmea/views.py` + `serializers.py` + `llm.py` — endpoint явного применения.
 
+Панель-заглушка (`SuggestionsPanel`, `/api/suggestions/`) удалена из UI: `stub`-провайдер доступен только через API и используется в тестах/демо.
+
 ## Модели
 
 Проверено по `@mlc-ai/web-llm@0.2.89` (`prebuiltAppConfig`):
@@ -80,7 +82,7 @@ Payload:
 
 ## Проверка на Windows
 
-1. Запустить backend/frontend на Windows (`docker compose up --build -d postgres redis minio minio-init backend`, затем `npm --prefix frontend install && npm --prefix frontend run dev`).
+1. Запустить backend/frontend на Windows: `docker compose up --build -d` (для S3-режима — `docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d`). Frontend будет доступен на `http://localhost:5173`.
 2. Открыть Chrome/Edge: `http://localhost:5173/test-llm`.
 3. Нажать «Проверить WebGPU».
 4. Загрузить `1.5B` (или `0.5B` при слабом GPU), дождаться прогресса.

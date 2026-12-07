@@ -137,7 +137,7 @@ Vite проксирует `/api` на `http://localhost:8000`.
 | Ревизии | `/api/revisions/`, `/api/revisions/{id}/clone/`, `/submit/`, `/approve/`, `/reject/`, `/archive/` |
 | Пункты и связи | `/api/items/`, `/api/revisions/{id}/items/bulk/`, `/api/dependencies/`, `/api/revisions/{id}/graph/` |
 | Вложения | `/api/attachments/`, `/api/attachments/{id}/download/` |
-| LLM-заглушка | `/api/suggestions/`, `/api/suggestions/{id}/apply/`, `/reject/` |
+| LLM | `/api/suggestions/` (демо-заглушка, только API), `/api/revisions/{id}/apply-local-suggestion/` (WebLLM) |
 | Отчёты | `/api/revisions/{id}/report/`, `/api/revisions/{id}/report/xlsx/` |
 | Аудит | `/api/audit/` (только admin) |
 
@@ -155,7 +155,7 @@ curl -X POST http://localhost:8000/api/auth/token/ \
 
 1. Войти как `engineer@example.com`, открыть список изделий и карточку `HUM-001`.
 2. Создать черновую ревизию или клонировать существующую, добавить пункт FMEA, проверить пересчёт RPN.
-3. Запросить LLM-подсказку для компонента и применить её.
+3. Сгенерировать подсказку в панели «Локальный ИИ (WebLLM)» для компонента и применить её.
 4. Отправить ревизию на проверку.
 5. Войти как `quality@example.com`, утвердить ревизию, построить отчёт и выгрузить XLSX.
 6. Войти как администратор, созданный через `createsuperuser`, открыть `/api/audit/` и проверить журнал действий.

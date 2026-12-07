@@ -19,7 +19,6 @@ import { RoleGate } from "../auth/RoleGate";
 import { Breadcrumbs } from "../components/Breadcrumbs";
 import { ErrorPanel, LoadingPanel } from "../components/PageStates";
 import { LocalAiAssistant } from "../components/LocalAiAssistant";
-import { SuggestionsPanel } from "../components/SuggestionsPanel";
 import {
   ActionPriorityBadge,
   RevisionStatusBadge,
@@ -651,13 +650,6 @@ export function RevisionPage() {
           onApplied={reload}
         />
       )}
-
-      <SuggestionsPanel
-        revisionId={revision.id}
-        components={components}
-        canEdit={Boolean(canEdit)}
-        onItemsChanged={reload}
-      />
     </div>
   );
 }
