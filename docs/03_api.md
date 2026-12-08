@@ -33,6 +33,8 @@
 | GET/POST | `/api/products/{id}/variants/` | auth | Исполнения изделия. |
 | GET/POST | `/api/products/{id}/components/` | auth | Компоненты изделия. |
 
+Ответ изделия содержит `primary_image_url` — ссылку (presigned для S3/MinIO) на первое вложение изображения изделия или `null`.
+
 ### Исполнения
 
 | Метод | Путь | Доступ | Описание |
