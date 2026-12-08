@@ -12,26 +12,17 @@ type JsonRecord = Record<string, unknown>;
 const DEFAULT_SOURCE_REFERENCE =
   "Локальная модель WebLLM (проверить инженером)";
 
-const COPIED_TEMPLATE_PHRASES = [
-  "Потеря герметичности корпуса",
-  "Деградация уплотнительного кольца",
-  "Попадание жидкости в электронный блок",
-];
-
-function isTemplateText(value: string): boolean {
-  return (
-    /<[^>]+>/.test(value) ||
-    COPIED_TEMPLATE_PHRASES.some((phrase) => value.includes(phrase))
-  );
+function hasPlaceholder(value: string): boolean {
+  return /<[^>]+>/.test(value);
 }
 
-function isCopiedTemplate(suggestion: LlmSuggestion): boolean {
+function hasUnresolvedPlaceholder(suggestion: LlmSuggestion): boolean {
   return [
     suggestion.failure_mode,
     suggestion.failure_cause,
     suggestion.failure_effect,
     suggestion.recommended_action,
-  ].some(isTemplateText);
+  ].some(hasPlaceholder);
 }
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -236,7 +227,7 @@ export function parseLlmSuggestions(
     const suggestions = suggestionArray
       .map((value) => normalizeSuggestion(value, fallbackSourceReference))
       .filter((value): value is LlmSuggestion => value !== null)
-      .filter((value) => !isCopiedTemplate(value));
+      .filter((value) => !hasUnresolvedPlaceholder(value));
 
     if (suggestions.length > 0) {
       return {

@@ -1,15 +1,23 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, ProgressBar, Row, Spinner } from "react-bootstrap";
 import type { InitProgressReport } from "@mlc-ai/web-llm";
+import { searchIncidents } from "../api/incidents";
 import { applyLocalSuggestion } from "../api/revisions";
-import type { Component as ProductComponent } from "../api/types";
+import type {
+  Component as ProductComponent,
+  IncidentResult,
+} from "../api/types";
 import { getErrorMessage } from "../api/errors";
 import {
   DEFAULT_LLM_MODEL_ID,
   LLM_MODEL_OPTIONS,
   getLlmModelOption,
 } from "../llm/model";
-import { buildLlmPromptMessages, type LlmSuggestionInput } from "../llm/prompt";
+import {
+  buildLlmPromptMessages,
+  type LlmSuggestionInput,
+  type RAGContextItem,
+} from "../llm/prompt";
 import type { LlmSuggestion } from "../llm/parser";
 import {
   cancelLlmGeneration,
@@ -41,11 +49,14 @@ interface DraftSuggestion extends LlmSuggestion {
   status: "new" | "applied" | "rejected";
 }
 
+type IncidentStatus = "idle" | "loading" | "ready" | "empty" | "error";
+
 function toSuggestionInput(
   component: ProductComponent,
   productCode: string,
   productName: string,
   hints: string,
+  ragContext: RAGContextItem[] = [],
 ): LlmSuggestionInput {
   return {
     product_code: productCode,
@@ -56,7 +67,17 @@ function toSuggestionInput(
     component_description: component.description,
     hints,
     count: 3,
+    rag_context: ragContext,
   };
+}
+
+function toRagContext(incidents: IncidentResult[]): RAGContextItem[] {
+  return incidents.slice(0, 3).map((incident) => ({
+    device_problem: incident.device_problem,
+    event_type: incident.event_type,
+    component_keywords: incident.component_keywords,
+    rag_excerpt: incident.rag_excerpt,
+  }));
 }
 
 function formatProgress(progress: number): number {
@@ -105,6 +126,10 @@ export function LocalAiAssistant({
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [parseError, setParseError] = useState("");
+  const [incidents, setIncidents] = useState<IncidentResult[]>([]);
+  const [incidentStatus, setIncidentStatus] = useState<IncidentStatus>("idle");
+  const [incidentNotice, setIncidentNotice] = useState("");
+  const [generatedPrompt, setGeneratedPrompt] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -178,16 +203,52 @@ export function LocalAiAssistant({
       return;
     }
 
+    const hintsValue = hints.trim();
     setError("");
     setParseError("");
     setNotice("");
     setRawResponse("");
     setSuggestions([]);
+    setGeneratedPrompt("");
+    setIncidents([]);
+    setIncidentNotice("");
+    setIncidentStatus("loading");
     setGenerating(true);
+
+    let ragContext: RAGContextItem[] = [];
+
+    try {
+      const searchResult = await searchIncidents({
+        component_code: selectedComponent.code,
+        component_name: selectedComponent.name,
+        component_type: selectedComponent.component_type,
+        component_description: selectedComponent.description,
+        hints: hintsValue,
+        limit: 3,
+      });
+      const found = searchResult.results.slice(0, 3);
+      ragContext = toRagContext(found);
+      setIncidents(found);
+      setIncidentStatus(found.length > 0 ? "ready" : "empty");
+    } catch {
+      setIncidentStatus("error");
+      setIncidentNotice(
+        "Не удалось загрузить контекст инцидентов FDA MAUDE. Генерация продолжится без RAG-контекста.",
+      );
+    }
+
+    const input = toSuggestionInput(
+      selectedComponent,
+      productCode,
+      productName,
+      hintsValue,
+      ragContext,
+    );
+    setGeneratedPrompt(JSON.stringify(buildLlmPromptMessages(input)));
 
     try {
       const result = await generateLlmSuggestions({
-        input: toSuggestionInput(selectedComponent, productCode, productName, hints.trim()),
+        input,
         modelId,
         onProgress: (report) => setProgress(report),
       });
@@ -275,11 +336,19 @@ export function LocalAiAssistant({
         recommended_action: suggestion.recommended_action,
         source_reference: suggestion.source_reference,
         model_name: loadedModelId ?? modelId,
-        prompt: JSON.stringify(
-          buildLlmPromptMessages(
-            toSuggestionInput(selectedComponent, productCode, productName, hints.trim()),
+        prompt:
+          generatedPrompt ||
+          JSON.stringify(
+            buildLlmPromptMessages(
+              toSuggestionInput(
+                selectedComponent,
+                productCode,
+                productName,
+                hints.trim(),
+                toRagContext(incidents),
+              ),
+            ),
           ),
-        ),
       });
 
       setSuggestions((current) =>
@@ -429,6 +498,53 @@ export function LocalAiAssistant({
           Загруженная модель: {loadedModelId ?? "нет"}
           {runtimeInfo ? ` · ${runtimeInfo}` : ""}
         </div>
+
+        {incidentStatus !== "idle" && (
+          <div className="local-ai-incidents mb-3">
+            <div className="d-flex align-items-center gap-2 mb-1">
+              <span className="fw-semibold small">Похожие инциденты FDA MAUDE</span>
+              <Badge bg="info" text="dark">RAG-контекст</Badge>
+              {incidentStatus === "loading" && <Spinner animation="border" size="sm" />}
+            </div>
+
+            {incidentStatus === "loading" && (
+              <div className="small text-muted">Поиск похожих инцидентов в базе знаний...</div>
+            )}
+
+            {incidentStatus === "empty" && (
+              <div className="small text-muted">
+                Похожих реальных инцидентов не найдено. Генерация выполняется без RAG-контекста.
+              </div>
+            )}
+
+            {incidentNotice && <Alert variant="warning" className="small mb-2">{incidentNotice}</Alert>}
+
+            {incidents.length > 0 && (
+              <>
+                <div className="small text-muted mb-2">
+                  Используются только как справочный контекст. Модель не должна переносить названия
+                  устройств, номера отчётов и даты.
+                </div>
+                <ul className="local-ai-incident-list mb-0">
+                  {incidents.map((incident) => (
+                    <li key={incident.id}>
+                      <div className="fw-semibold">
+                        {incident.source_url ? (
+                          <a href={incident.source_url} target="_blank" rel="noreferrer">
+                            {incident.device_problem || incident.event_type || incident.source_id}
+                          </a>
+                        ) : (
+                          incident.device_problem || incident.event_type || incident.source_id
+                        )}
+                      </div>
+                      <div className="small text-muted">{incident.rag_excerpt}</div>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </div>
+        )}
 
         {!canEdit && (
           <Alert variant="info">

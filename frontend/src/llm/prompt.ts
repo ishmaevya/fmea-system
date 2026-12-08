@@ -1,3 +1,10 @@
+export interface RAGContextItem {
+  device_problem: string;
+  event_type: string;
+  component_keywords: string[];
+  rag_excerpt: string;
+}
+
 export interface LlmSuggestionInput {
   product_code: string;
   product_name: string;
@@ -7,6 +14,7 @@ export interface LlmSuggestionInput {
   component_description?: string;
   hints?: string;
   count?: number;
+  rag_context?: RAGContextItem[];
 }
 
 export interface LlmPromptMessage {
@@ -35,11 +43,46 @@ function getFailureModeCount(count?: number): number {
   return Math.min(5, Math.max(1, Math.round(count ?? 3)));
 }
 
+function formatRagContext(items?: RAGContextItem[]): string {
+  const context = (items ?? [])
+    .filter((item) => item.rag_excerpt?.trim() || item.device_problem?.trim())
+    .slice(0, 3);
+
+  if (context.length === 0) {
+    return "";
+  }
+
+  const lines = [
+    "",
+    "Similar incidents from the FDA MAUDE knowledge base (reference only, NOT the current device):",
+  ];
+
+  context.forEach((item, index) => {
+    const keywords =
+      item.component_keywords?.length > 0
+        ? item.component_keywords.join(", ")
+        : "not specified";
+    lines.push(
+      `${index + 1}. Problem: ${item.device_problem || "not specified"}; event type: ${item.event_type || "not specified"}; keywords: ${keywords}.`,
+      `   Summary: ${item.rag_excerpt?.trim() || "not available"}`,
+    );
+  });
+
+  lines.push(
+    "Use these summaries only as background to propose plausible failure modes for the current component.",
+    "Do NOT copy manufacturer or device names, model numbers, report identifiers, dates, or exact wording from these incidents.",
+    "Do NOT claim that these incidents happened to the current device.",
+  );
+
+  return lines.join("\n");
+}
+
 export function buildLlmPromptMessages(
   input: LlmSuggestionInput,
 ): LlmPromptMessage[] {
   const count = getFailureModeCount(input.count);
   const hints = input.hints?.trim() || "No additional hints provided.";
+  const ragContext = formatRagContext(input.rag_context);
 
   const system = [
     "You are an FMEA assistant for a medical device quality management system.",
@@ -57,6 +100,7 @@ export function buildLlmPromptMessages(
     "Avoid duplicate failure modes.",
     "Write failure_mode, failure_cause, failure_effect, recommended_action, and source_reference strictly in Russian language.",
     'Set source_reference to "Локальная модель WebLLM (проверить инженером)".',
+    "If similar incident summaries are provided, treat them only as background reference for plausible failure modes. Do not copy specific devices, manufacturers, identifiers, dates, or wording from them.",
   ].join("\n");
 
   const user = [
@@ -68,6 +112,7 @@ export function buildLlmPromptMessages(
     `Component type: ${input.component_type}`,
     `Component description: ${input.component_description?.trim() || "Not specified."}`,
     `Additional hints: ${hints}`,
+    ragContext,
     "",
     "Structural example (use this exact JSON shape, but write NEW content specific to the component):",
     JSON.stringify(STRUCTURAL_EXAMPLE, null, 2),

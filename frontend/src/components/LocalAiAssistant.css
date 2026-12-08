@@ -6,6 +6,21 @@
   padding: 1.5rem;
 }
 
+.local-ai-incidents {
+  padding: 12px 14px;
+  border: 1px solid #d9e2ec;
+  border-radius: 8px;
+  background: #f5f9ff;
+}
+
+.local-ai-incident-list {
+  padding-left: 18px;
+}
+
+.local-ai-incident-list > li + li {
+  margin-top: 8px;
+}
+
 .local-ai-raw {
   margin: 0;
   padding: 16px;
