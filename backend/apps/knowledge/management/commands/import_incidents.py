@@ -25,7 +25,7 @@ class Command(BaseCommand):
         updated = 0
         for row in incidents:
             source_id = row["source_id"]
-            if source_id.startswith("SUPP-") and not row.get("is_demo", False):
+            if "SUPP-" in source_id and not row.get("is_demo", False):
                 self.stdout.write(self.style.WARNING(f"Skip non-demo SUPP id: {source_id}"))
                 continue
             defaults = {

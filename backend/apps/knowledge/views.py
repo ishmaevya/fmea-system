@@ -1,5 +1,6 @@
 import json
 import re
+from datetime import date
 from pathlib import Path
 
 from django.db.models import Q
@@ -104,8 +105,23 @@ class IncidentSearchView(APIView):
             if score > 0:
                 scored.append((score, inc, sorted(matched)))
 
-        scored.sort(key=lambda x: (x[0], x[1].event_date or __import__("datetime").date.min), reverse=True)
-        top = scored[:limit]
+        if scored:
+            scored.sort(
+                key=lambda x: (x[0], x[1].event_date or date.min),
+                reverse=True,
+            )
+            top = scored[:limit]
+        elif terms:
+            fallback_q = Q()
+            for term in terms:
+                fallback_q |= (
+                    Q(device_problem__icontains=term)
+                    | Q(description__icontains=term)
+                    | Q(device_name__icontains=term)
+                )
+            top = [(1, inc, []) for inc in qs.filter(fallback_q).distinct()[:limit]]
+        else:
+            top = []
 
         results = []
         for score, inc, matched in top:
