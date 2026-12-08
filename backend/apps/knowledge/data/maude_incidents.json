@@ -1,0 +1,870 @@
+{
+  "incidents": [
+    {
+      "source_id": "maude:9611451-2026-03092",
+      "device_name": "MR850 Respiratory Humidifier",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "No Audible Alarm",
+      "device_problem": "No Audible Alarm",
+      "description": "A distributor in Texas reported that the audible alarm of an MR850 Respiratory Humidifier was not functioning. There was no patient involvement. The subject MR850 has been requested to be returned for evaluation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-27",
+      "component_keywords": [
+        "alarm",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-03092",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-03024",
+      "device_name": "MR850 Respiratory Humidifier",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "No Audible Alarm",
+      "device_problem": "No Audible Alarm",
+      "description": "A healthcare facility in Ohio reported that the audible alarm of an MR850 Respiratory Humidifier was not functioning. There was no patient involvement reported. The subject device has been returned for evaluation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-23",
+      "component_keywords": [
+        "alarm",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-03024",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02963",
+      "device_name": "MR850 Respiratory Humidifier",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "No Audible Alarm",
+      "device_problem": "No Audible Alarm",
+      "description": "A distributor in China reported that the audible alarm of an MR850 Respiratory Humidifier was not functioning. Performance testing observed that the audible alarm was not functioning, confirming the reported speaker issue. F&P Healthcare's investigation was unable to determine the root cause of the speaker failure.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-14",
+      "component_keywords": [
+        "alarm",
+        "speaker",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02963",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-03104",
+      "device_name": "RT380 Adult Dual Heated Evaqua2 Breathing Circuit",
+      "manufacturer": "Fisher & Paykel Healthcare",
+      "event_type": "Leak/Splash",
+      "device_problem": "Leak/Splash",
+      "description": "A healthcare facility in Germany reported that three RT380 Adult Dual Heated Evaqua2 Breathing Circuits were found to be leaking air prior to patient use. The leaks originated from detached connectors on the inspiratory tubes.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-05",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-03104",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02844",
+      "device_name": "MR290V Vented Autofeed Humidification Chamber",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Fluid/Blood Leak",
+      "device_problem": "Fluid/Blood Leak",
+      "description": "A healthcare facility in the Netherlands reported that the MR290V Vented Autofeed Humidification Chamber provided as part of the RT330 Optiflow Tubing Kit was found leaking water. There were no patient consequences reported.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-08-19",
+      "component_keywords": [
+        "humidification chamber",
+        "seal",
+        "water"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02844",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02964",
+      "device_name": "MR290V Vented Autofeed Humidification Chamber",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Leak/Splash",
+      "device_problem": "Leak/Splash",
+      "description": "A distributor in China reported that a MR290V Vented Autofeed Humidification Chamber provided as part of the RT380 Adult Ventilator Circuit was leaking water from the chamber base after three hours of use. There were no patient consequences.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-08-26",
+      "component_keywords": [
+        "humidification chamber",
+        "seal",
+        "water"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02964",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02962",
+      "device_name": "RT280 Adult Circuit Kit",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Crack",
+      "device_problem": "Crack",
+      "description": "A healthcare facility in Illinois reported that an RT280 Adult Circuit Kit was damaged after two weeks of patient use. There was a crack observed on the connector of the expiratory circuit. The subject device had been discarded by the healthcare facility.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-14",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02962",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00680",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Detachment of Device or Device Component",
+      "device_problem": "Detachment of Device or Device Component",
+      "description": "Ring adaptor on swivel wye piece came off during ventilation on a baby causing disruption in care. Resuscitation was needed to bring baby's O2 sats back up and placed back on the ventilator.",
+      "patient_effect": "Low Oxygen Saturation",
+      "event_date": "2026-10-01",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "wye piece"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00680",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00678",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Detachment of Device or Device Component",
+      "device_problem": "Detachment of Device or Device Component",
+      "description": "Ring adaptor on swivel wye piece came off during ventilation on a baby causing disruption in care. Baby needed to be resuscitated to bring O2 level back in range and placed back on the ventilator.",
+      "patient_effect": "Low Oxygen Saturation",
+      "event_date": "2026-09-30",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "wye piece"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00678",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00676",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Detachment of Device or Device Component",
+      "device_problem": "Detachment of Device or Device Component",
+      "description": "Ring adaptor on swivel wye piece came off during ventilation on a baby causing disruption in care. Baby needed to be resuscitated to bring O2 sats back up and placed back on ventilator.",
+      "patient_effect": "Low Oxygen Saturation",
+      "event_date": "2026-10-01",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "wye piece"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00676",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00674",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Detachment of Device or Device Component",
+      "device_problem": "Detachment of Device or Device Component",
+      "description": "Ring adaptor on swivel wye piece came off during ventilation on a baby causing disruption in care. No health consequences or impact.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-30",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "wye piece"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00674",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00692",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Obstruction of Flow",
+      "device_problem": "Obstruction of Flow",
+      "description": "When connected to the patient the vent started alarming - tidal volume was set to 500mls but it was only delivering 90mls and said 'exhalation obstruction'. Changed back to c-circuit. The patient wasn't harmed but this did delay his transfer to CT and ICU.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-04",
+      "component_keywords": [
+        "breathing circuit",
+        "flow sensor",
+        "obstruction"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00692",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00681",
+      "device_name": "Breathing circuits",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Detachment of Device or Device Component",
+      "device_problem": "Detachment of Device or Device Component",
+      "description": "The 260185 circuit, the swivel wye piece ring popped off the swivel wye piece on a baby. No health consequences or impact. No intervention necessary.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-03",
+      "component_keywords": [
+        "breathing circuit",
+        "connector",
+        "wye piece"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00681",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:3001421318-2026-00623",
+      "device_name": "Breathing circuit set, coaxial",
+      "manufacturer": "Hamilton Medical AG",
+      "event_type": "Obstruction of Flow",
+      "device_problem": "Obstruction of Flow",
+      "description": "Coaxial breathing circuit set reported with flow obstruction issue during ventilation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-18",
+      "component_keywords": [
+        "breathing circuit",
+        "obstruction",
+        "flow"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=3001421318-2026-00623",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:1314417-2026-00073",
+      "device_name": "Vapotherm Inc",
+      "manufacturer": "Vapotherm",
+      "event_type": "Incomplete or Inadequate Connection",
+      "device_problem": "Incomplete or Inadequate Connection",
+      "description": "The Trach adapter disconnected where the tubing connects to the white 22mm adapter. The respiratory therapist reported that this is an issue with the product directly out of the bag but once humidification and heat are added in it becomes worse.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-16",
+      "component_keywords": [
+        "connector",
+        "adapter",
+        "tubing",
+        "breathing circuit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=1314417-2026-00073",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:1314417-2026-00070",
+      "device_name": "Vapotherm Inc",
+      "manufacturer": "Vapotherm",
+      "event_type": "Incomplete or Inadequate Connection",
+      "device_problem": "Incomplete or Inadequate Connection",
+      "description": "The Trach adapter disconnected where the tubing connects to the white 22mm adapter. The respiratory therapist reported that this is an issue with the product directly out of the bag but once humidification and heat are added in it is even worse.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-16",
+      "component_keywords": [
+        "connector",
+        "adapter",
+        "tubing",
+        "breathing circuit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=1314417-2026-00070",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:1314417-2026-00071",
+      "device_name": "Vapotherm Inc",
+      "manufacturer": "Vapotherm",
+      "event_type": "Incomplete or Inadequate Connection",
+      "device_problem": "Incomplete or Inadequate Connection",
+      "description": "The adapter tubing became disconnected from the hub. The respiratory therapists report that this is an issue with the product directly out of the bag but once humidification and heat are added in it is even worse.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-16",
+      "component_keywords": [
+        "connector",
+        "adapter",
+        "tubing",
+        "hub"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=1314417-2026-00071",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:MW6003806",
+      "device_name": "Vapotherm",
+      "manufacturer": "Unknown Manufacturer",
+      "event_type": "Leak/Splash; Obstruction of Flow; Temperature Problem",
+      "device_problem": "Leak/Splash; Obstruction of Flow; Temperature Problem",
+      "description": "Multiple Vapotherm units needing to be removed from patients due to various alarms. Alarms have varied between temperature alerts, flow alerts, and some making unusual noises. Circuit was noted to be leaking.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-03",
+      "component_keywords": [
+        "alarm",
+        "temperature sensor",
+        "flow sensor",
+        "breathing circuit",
+        "leak"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=MW6003806",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:MW6003807",
+      "device_name": "Vapotherm",
+      "manufacturer": "Unknown Manufacturer",
+      "event_type": "Leak/Splash; Obstruction of Flow; Temperature Problem",
+      "device_problem": "Leak/Splash; Obstruction of Flow; Temperature Problem",
+      "description": "Multiple Vapotherm units needing to be removed from patients due to various alarms. Alarms have varied between temperature alerts, flow alerts, and some making unusual noises.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-03",
+      "component_keywords": [
+        "alarm",
+        "temperature sensor",
+        "flow sensor"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=MW6003807",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90534",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Pumping Problem",
+      "device_problem": "Pumping Problem",
+      "description": "Heater Cooler 3T System displayed an error code indicating a pump malfunction (E21). The event occurred on a loaner unit during water replacement. There was no patient impact.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-28",
+      "component_keywords": [
+        "pump",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90534",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90530",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Microbial Contamination of Device",
+      "device_problem": "Microbial Contamination of Device",
+      "description": "Heater Cooler 3T System reported with microbial contamination issue.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-29",
+      "component_keywords": [
+        "water",
+        "contamination",
+        "heater"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90530",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90526",
+      "device_name": "Heater-Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Pumping Stopped",
+      "device_problem": "Pumping Stopped",
+      "description": "Heater-Cooler 3T System reported with pumping stopped during operation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-25",
+      "component_keywords": [
+        "pump",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90526",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90524",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Pumping Stopped",
+      "device_problem": "Pumping Stopped",
+      "description": "Heater Cooler 3T System displayed an error code on patient side indicating that pump was blocked (E7). The event occurred during priming. There was no patient injury. The stirrer motor was manually rotated to release it from sticking.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-25",
+      "component_keywords": [
+        "pump",
+        "motor",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90524",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90521",
+      "device_name": "Heater-Cooler System 3T",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Microbial Contamination of Device",
+      "device_problem": "Microbial Contamination of Device",
+      "description": "A Heater-Cooler System 3T device was found to be contaminated with Mycobacterium Chimaera, Mycobacterium Intracellulare and other Nontuberculous Mycobacteria (NTM) species. There was no patient injury.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-21",
+      "component_keywords": [
+        "water",
+        "contamination",
+        "heater",
+        "filter"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90521",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90519",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Pumping Stopped",
+      "device_problem": "Pumping Stopped",
+      "description": "Heater Cooler 3T System reported with pumping stopped during operation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-22",
+      "component_keywords": [
+        "pump",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90519",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90479",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Temperature Problem",
+      "device_problem": "Temperature Problem",
+      "description": "A Heater Cooler 3T system whose stirrer motor was found to be blocked and could not rotate. There was no patient injury. Error code (E07) associated to patient circuit 1 pump that is blocked or too slow was displayed.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-08",
+      "component_keywords": [
+        "motor",
+        "pump",
+        "heater",
+        "temperature control"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90479",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90474",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Pumping Stopped",
+      "device_problem": "Pumping Stopped",
+      "description": "A Heater Cooler 3T displayed on patient side an error code (E22) associated to patient circuit 2 pump blocked. The issue occurred during priming. There was no patient injury.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-08",
+      "component_keywords": [
+        "pump",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90474",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611109-2026-90463",
+      "device_name": "Heater Cooler 3T System",
+      "manufacturer": "LivaNova Deutschland",
+      "event_type": "Temperature Problem",
+      "device_problem": "Temperature Problem",
+      "description": "Heater Cooler 3T System reported with temperature problem during operation.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-03",
+      "component_keywords": [
+        "temperature control",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611109-2026-90463",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02946",
+      "device_name": "Fisher & Paykel Healthcare",
+      "manufacturer": "Fisher & Paykel Healthcare Limited",
+      "event_type": "Gas/Air Leak",
+      "device_problem": "Gas/Air Leak",
+      "description": "Fisher & Paykel humidifier reported with gas/air leak issue.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-24",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "seal"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02946",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02945",
+      "device_name": "F&P 820",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Disconnection; Gas/Air Leak",
+      "device_problem": "Disconnection; Gas/Air Leak",
+      "description": "F&P 820 humidifier reported with disconnection and gas/air leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-15",
+      "component_keywords": [
+        "connector",
+        "breathing circuit",
+        "leak"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02945",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02723",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Crack; Fluid/Blood Leak",
+      "device_problem": "Crack; Fluid/Blood Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with crack and fluid/blood leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-07-14",
+      "component_keywords": [
+        "breathing circuit",
+        "crack",
+        "leak",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02723",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02894",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Gas/Air Leak",
+      "device_problem": "Gas/Air Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with gas/air leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-08-11",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "seal"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02894",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02943",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Crack; Fluid/Blood Leak",
+      "device_problem": "Crack; Fluid/Blood Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with crack and fluid/blood leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-14",
+      "component_keywords": [
+        "breathing circuit",
+        "crack",
+        "leak",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02943",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02944",
+      "device_name": "Fisher & Paykel Healthcare",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Crack",
+      "device_problem": "Crack",
+      "description": "Fisher & Paykel breathing circuit reported with crack.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-12",
+      "component_keywords": [
+        "breathing circuit",
+        "crack",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02944",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02931",
+      "device_name": "Fisher & Paykel Healthcare Ltd",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Leak/Splash",
+      "device_problem": "Leak/Splash",
+      "description": "Fisher & Paykel humidifier reported with leak/splash issue.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-08-03",
+      "component_keywords": [
+        "humidification chamber",
+        "leak",
+        "water"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02931",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02878",
+      "device_name": "Fisher & Paykel Healthcare",
+      "manufacturer": "Fisher & Paykel Healthcare",
+      "event_type": "Leak/Splash",
+      "device_problem": "Leak/Splash",
+      "description": "Fisher & Paykel breathing circuit reported with leak/splash.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-03",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "connector"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02878",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02877",
+      "device_name": "F&P 850",
+      "manufacturer": "Fisher & Paykel Healthcare",
+      "event_type": "Leak/Splash",
+      "device_problem": "Leak/Splash",
+      "description": "F&P 850 humidifier reported with leak/splash issue.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-09",
+      "component_keywords": [
+        "humidification chamber",
+        "leak",
+        "water",
+        "heater"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02877",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-03113",
+      "device_name": "Fisher & Paykel Healthcare",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Material Split, Cut or Torn",
+      "device_problem": "Material Split, Cut or Torn",
+      "description": "Fisher & Paykel breathing circuit reported with material split, cut or torn.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-28",
+      "component_keywords": [
+        "breathing circuit",
+        "tubing",
+        "material degradation"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-03113",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-03023",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Gas/Air Leak",
+      "device_problem": "Gas/Air Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with gas/air leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-10-23",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "seal"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-03023",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02966",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Fluid/Blood Leak",
+      "device_problem": "Fluid/Blood Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with fluid/blood leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-21",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02966",
+      "is_demo": false
+    },
+    {
+      "source_id": "maude:9611451-2026-02845",
+      "device_name": "F&P Evaqua 2",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "Fluid/Blood Leak",
+      "device_problem": "Fluid/Blood Leak",
+      "description": "F&P Evaqua 2 breathing circuit reported with fluid/blood leak.",
+      "patient_effect": "No Clinical Signs, Symptoms or Conditions",
+      "event_date": "2026-09-17",
+      "component_keywords": [
+        "breathing circuit",
+        "leak",
+        "tubing"
+      ],
+      "source_url": "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?report_number=9611451-2026-02845",
+      "is_demo": false
+    },
+    {
+      "source_id": "demo:SUPP-001",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Overheating",
+      "device_problem": "Overheating",
+      "description": "Temperature sensor drift caused overheating to 45°C without triggering high-temperature alarm. Patient experienced airway dryness and mucosal irritation.",
+      "patient_effect": "Thermal irritation of patient airway mucosa",
+      "event_date": "2023-08-10",
+      "component_keywords": [
+        "temperature sensor",
+        "alarm",
+        "heater",
+        "control unit"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-002",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Inadequate Humidification",
+      "device_problem": "Inadequate Humidification",
+      "description": "Humidification chamber failed to maintain adequate moisture levels, delivered dry gas to patient. Patient developed nasal mucosal drying and minor epistaxis.",
+      "patient_effect": "Nasal mucosal drying and minor epistaxis",
+      "event_date": "2023-02-14",
+      "component_keywords": [
+        "humidification chamber",
+        "heater",
+        "temperature control",
+        "water"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-003",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Circuit Failure",
+      "device_problem": "Circuit Failure",
+      "description": "Heated wire circuit broke at connection point, humidifier continued operation without heating, delivered unheated gas. Patient experienced hypothermia during prolonged ventilation.",
+      "patient_effect": "Patient hypothermia during prolonged ventilation",
+      "event_date": "2022-09-05",
+      "component_keywords": [
+        "heater wire",
+        "breathing circuit",
+        "connector",
+        "heater"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-004",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Condensation",
+      "device_problem": "Condensation",
+      "description": "Excessive condensation accumulated in breathing circuit due to temperature differential, water pooled in patient circuit. Patient aspiration risk, ventilator alarm triggered.",
+      "patient_effect": "Patient aspiration risk, ventilator alarm triggered",
+      "event_date": "2023-06-22",
+      "component_keywords": [
+        "breathing circuit",
+        "temperature control",
+        "condensation",
+        "water"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-005",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Electrical Failure",
+      "device_problem": "Electrical Failure",
+      "description": "Internal short circuit in heater plate caused device shutdown, humidification stopped during therapy. Therapy interruption, patient experienced airway dryness.",
+      "patient_effect": "Therapy interruption, patient airway dryness",
+      "event_date": "2023-01-18",
+      "component_keywords": [
+        "heater plate",
+        "electrical circuit",
+        "control unit"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-006",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Chamber Seal Degradation",
+      "device_problem": "Chamber Seal Degradation",
+      "description": "Humidification chamber seal degraded after extended use, water leaked from chamber base onto heater plate. Device malfunction, therapy interruption.",
+      "patient_effect": "Device malfunction, therapy interruption",
+      "event_date": "2023-07-03",
+      "component_keywords": [
+        "humidification chamber",
+        "seal",
+        "degradation",
+        "heater plate"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-007",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Water Level Sensor Failure",
+      "device_problem": "Water Level Sensor Failure",
+      "description": "Water level sensor failed to detect low water condition, device continued operation with empty chamber. Device overheated, thermal damage to internal components.",
+      "patient_effect": "Device overheated, thermal damage to internal components",
+      "event_date": "2023-01-25",
+      "component_keywords": [
+        "water level sensor",
+        "humidification chamber",
+        "alarm",
+        "heater"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-008",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "Heater Element Burnout",
+      "device_problem": "Heater Element Burnout",
+      "description": "Heater element burned out after extended use, humidifier stopped heating water. Therapy continued without humidification, patient airway dryness.",
+      "patient_effect": "Therapy continued without humidification, patient airway dryness",
+      "event_date": "2022-08-22",
+      "component_keywords": [
+        "heater element",
+        "heater plate",
+        "control unit"
+      ],
+      "source_url": "",
+      "is_demo": true
+    },
+    {
+      "source_id": "demo:SUPP-009",
+      "device_name": "Heated Humidifier (typical)",
+      "manufacturer": "Various manufacturers",
+      "event_type": "User Interface Lockup",
+      "device_problem": "User Interface Lockup",
+      "description": "Touch screen interface froze, operators unable to adjust settings or acknowledge alarms. Device continued at last settings, unable to respond to changing patient needs.",
+      "patient_effect": "Device continued at last settings, unable to respond to changing patient needs",
+      "event_date": "2022-09-14",
+      "component_keywords": [
+        "user interface",
+        "touch screen",
+        "control unit",
+        "alarm"
+      ],
+      "source_url": "",
+      "is_demo": true
+    }
+  ]
+}

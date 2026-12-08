@@ -484,6 +484,12 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Связей рисков: {deps_created}"))
 
         self.stdout.write(self.style.SUCCESS("Seed выполнен (анонимизированный)."))
+        try:
+            from django.core.management import call_command
+            call_command("import_incidents")
+            self.stdout.write(self.style.SUCCESS("Инциденты импортированы (knowledge)."))
+        except Exception as e:
+            self.stdout.write(self.style.WARNING(f"Импорт инцидентов пропущен: {e}"))
         self.stdout.write("Пользователи: engineer@example.com / quality@example.com / Pass12345!")
         self.stdout.write(
             f"Изделие: {product.code} — {product.name}, ревизия: {revision.version}, пунктов: {FMEAItem.objects.filter(revision=revision).count()}"

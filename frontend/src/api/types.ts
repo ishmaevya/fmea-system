@@ -276,6 +276,30 @@ export interface SuggestionResponse {
   }>;
 }
 
+export interface IncidentResult {
+  id: number;
+  source_id: string;
+  device_name: string;
+  manufacturer: string;
+  event_type: string;
+  device_problem: string;
+  description: string;
+  patient_effect: string;
+  event_date: string | null;
+  component_keywords: string[];
+  source_url: string;
+  is_demo: boolean;
+  score: number;
+  matched_terms: string[];
+  rag_excerpt: string;
+}
+
+export interface IncidentSearchResponse {
+  count: number;
+  total_incidents: number;
+  results: IncidentResult[];
+}
+
 export interface ApplyLocalSuggestionInput {
   component: number;
   failure_mode: string;
