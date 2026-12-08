@@ -4,35 +4,66 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     initial = True
 
-    dependencies = [
-    ]
+    dependencies = []
 
     operations = [
         migrations.CreateModel(
-            name='FailureIncident',
+            name="FailureIncident",
             fields=[
-                ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('source_id', models.CharField(max_length=100, unique=True, verbose_name='Источник ID')),
-                ('device_name', models.CharField(max_length=255, verbose_name='Устройство')),
-                ('manufacturer', models.CharField(blank=True, max_length=255, verbose_name='Производитель')),
-                ('event_type', models.CharField(blank=True, max_length=120, verbose_name='Тип события')),
-                ('device_problem', models.CharField(blank=True, max_length=255, verbose_name='Проблема устройства')),
-                ('description', models.TextField(verbose_name='Описание')),
-                ('patient_effect', models.TextField(blank=True, verbose_name='Влияние на пациента')),
-                ('event_date', models.DateField(blank=True, null=True, verbose_name='Дата события')),
-                ('component_keywords', models.JSONField(blank=True, default=list, verbose_name='Ключевые слова компонентов')),
-                ('source_url', models.URLField(blank=True, max_length=500, verbose_name='Ссылка на источник')),
-                ('is_demo', models.BooleanField(default=False, verbose_name='Демо-запись')),
-                ('created_at', models.DateTimeField(auto_now_add=True, verbose_name='Создано')),
-                ('updated_at', models.DateTimeField(auto_now=True, verbose_name='Обновлено')),
+                (
+                    "id",
+                    models.BigAutoField(
+                        auto_created=True, primary_key=True, serialize=False, verbose_name="ID"
+                    ),
+                ),
+                (
+                    "source_id",
+                    models.CharField(max_length=100, unique=True, verbose_name="Источник ID"),
+                ),
+                ("device_name", models.CharField(max_length=255, verbose_name="Устройство")),
+                (
+                    "manufacturer",
+                    models.CharField(blank=True, max_length=255, verbose_name="Производитель"),
+                ),
+                (
+                    "event_type",
+                    models.CharField(blank=True, max_length=120, verbose_name="Тип события"),
+                ),
+                (
+                    "device_problem",
+                    models.CharField(
+                        blank=True, max_length=255, verbose_name="Проблема устройства"
+                    ),
+                ),
+                ("description", models.TextField(verbose_name="Описание")),
+                (
+                    "patient_effect",
+                    models.TextField(blank=True, verbose_name="Влияние на пациента"),
+                ),
+                (
+                    "event_date",
+                    models.DateField(blank=True, null=True, verbose_name="Дата события"),
+                ),
+                (
+                    "component_keywords",
+                    models.JSONField(
+                        blank=True, default=list, verbose_name="Ключевые слова компонентов"
+                    ),
+                ),
+                (
+                    "source_url",
+                    models.URLField(blank=True, max_length=500, verbose_name="Ссылка на источник"),
+                ),
+                ("is_demo", models.BooleanField(default=False, verbose_name="Демо-запись")),
+                ("created_at", models.DateTimeField(auto_now_add=True, verbose_name="Создано")),
+                ("updated_at", models.DateTimeField(auto_now=True, verbose_name="Обновлено")),
             ],
             options={
-                'verbose_name': 'Инцидент отказа',
-                'verbose_name_plural': 'Инциденты отказов',
-                'ordering': ('-event_date', '-created_at'),
+                "verbose_name": "Инцидент отказа",
+                "verbose_name_plural": "Инциденты отказов",
+                "ordering": ("-event_date", "-created_at"),
             },
         ),
     ]

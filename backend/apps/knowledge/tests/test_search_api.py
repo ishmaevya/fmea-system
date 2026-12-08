@@ -2,7 +2,6 @@ import pytest
 
 from apps.knowledge.models import FailureIncident
 
-
 SEARCH_URL = "/api/knowledge-base/search/"
 
 

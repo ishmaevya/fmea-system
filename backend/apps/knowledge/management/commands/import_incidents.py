@@ -14,10 +14,12 @@ class Command(BaseCommand):
         parser.add_argument("--dry-run", action="store_true")
 
     def handle(self, *args, **options):
-        file_path = options.get("file") or str(Path(__file__).resolve().parents[2] / "data" / "maude_incidents.json")
+        file_path = options.get("file") or str(
+            Path(__file__).resolve().parents[2] / "data" / "maude_incidents.json"
+        )
         dry_run = options.get("dry_run", False)
 
-        with open(file_path, "r", encoding="utf-8") as f:
+        with open(file_path, encoding="utf-8") as f:
             payload = json.load(f)
 
         incidents = payload.get("incidents", [])
@@ -43,7 +45,9 @@ class Command(BaseCommand):
             if dry_run:
                 self.stdout.write(f"Would upsert: {source_id}")
                 continue
-            _, was_created = FailureIncident.objects.update_or_create(source_id=source_id, defaults=defaults)
+            _, was_created = FailureIncident.objects.update_or_create(
+                source_id=source_id, defaults=defaults
+            )
             if was_created:
                 created += 1
             else:

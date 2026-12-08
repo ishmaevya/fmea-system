@@ -11,7 +11,6 @@ from rest_framework.views import APIView
 from .models import FailureIncident
 from .serializers import FailureIncidentSearchSerializer
 
-
 ALIASES_FILE = Path(__file__).resolve().parent / "data" / "component_aliases.json"
 
 
@@ -70,12 +69,14 @@ class IncidentSearchView(APIView):
             score = 0
             matched = set()
             inc_keywords = [_normalize(x) for x in (inc.component_keywords or [])]
-            inc_text = " ".join([
-                _normalize(inc.description),
-                _normalize(inc.device_problem),
-                _normalize(inc.event_type),
-                _normalize(inc.device_name),
-            ])
+            inc_text = " ".join(
+                [
+                    _normalize(inc.description),
+                    _normalize(inc.device_problem),
+                    _normalize(inc.event_type),
+                    _normalize(inc.device_name),
+                ]
+            )
 
             keyword_overlap = False
             for t in terms:
@@ -99,7 +100,9 @@ class IncidentSearchView(APIView):
             if hint_hits:
                 score += min(hint_hits * 5, 15)
 
-            if component_type and component_type in _normalize(inc.event_type) + " " + _normalize(inc.device_problem) + " " + _normalize(inc.description):
+            if component_type and component_type in _normalize(inc.event_type) + " " + _normalize(
+                inc.device_problem
+            ) + " " + _normalize(inc.description):
                 score += 3
 
             if score > 0:
@@ -131,8 +134,10 @@ class IncidentSearchView(APIView):
             data["rag_excerpt"] = _make_excerpt(inc)
             results.append(data)
 
-        return Response({
-            "count": len(results),
-            "total_incidents": qs.count(),
-            "results": results,
-        })
+        return Response(
+            {
+                "count": len(results),
+                "total_incidents": qs.count(),
+                "results": results,
+            }
+        )
