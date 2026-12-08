@@ -2,7 +2,7 @@
 
 ## Назначение
 
-Экспериментальный помощник для генерации FMEA-предложений локально в браузере (WebGPU) без отправки промптов в облако. В MVP используется как opt-in инструмент: инженер вручную проверяет результат и явно применяет предложение к ревизии.
+Экспериментальный помощник для генерации FMEA-предложений локально в браузере (WebGPU) без отправки промптов в облако. В MVP используется как opt-in инструмент: инженер вручную проверяет результат и явно применяет предложение к ревизии. В панели ревизии генерация дополняется лексическим RAG-контекстом из импортированной базы реальных инцидентов FDA MAUDE.
 
 ## Компоненты
 
@@ -10,11 +10,13 @@
 - `frontend/src/llm/model.ts` — список поддерживаемых моделей и ID.
 - `frontend/src/workers/llmWorker.ts` — Web Worker с `WebWorkerMLCEngineHandler`.
 - `frontend/src/services/llmService.ts` — singleton engine, init/progress/cancel/generate/parse.
-- `frontend/src/llm/prompt.ts` — bilingual few-shot prompt.
-- `frontend/src/llm/parser.ts` — извлечение JSON, валидация и нормализация полей.
-- `frontend/src/pages/TestLLMPage.tsx` — изолированная тестовая страница `/test-llm`.
-- `frontend/src/components/LocalAiAssistant.tsx` — панель в `RevisionPage`.
+- `frontend/src/llm/prompt.ts` — bilingual few-shot prompt и вставка RAG-контекста.
+- `frontend/src/llm/parser.ts` — извлечение JSON, валидация и нормализация полей; отбрасываются только ответы с неразрешёнными `<...>`.
+- `frontend/src/api/incidents.ts` — клиент поиска инцидентов.
+- `frontend/src/pages/TestLLMPage.tsx` — изолированная тестовая страница `/test-llm` (без RAG).
+- `frontend/src/components/LocalAiAssistant.tsx` — панель в `RevisionPage`: поиск инцидентов, показ контекста, генерация и применение.
 - `backend/apps/fmea/views.py` + `serializers.py` + `llm.py` — endpoint явного применения.
+- `backend/apps/knowledge/` — модель `FailureIncident`, импорт `import_incidents`, поиск `/api/knowledge-base/search/`.
 
 Панель-заглушка (`SuggestionsPanel`, `/api/suggestions/`) удалена из UI: `stub`-провайдер доступен только через API и используется в тестах/демо.
 
@@ -34,11 +36,13 @@
 1. Пользователь открывает `/test-llm` или панель в ревизии.
 2. Frontend проверяет WebGPU (`navigator.gpu`, secure context, adapter).
 3. При первой загрузке WebLLM скачивает веса модели с CDN (`huggingface.co`, `raw.githubusercontent.com`) и кэширует в Cache API браузера.
-4. Генерация выполняется локально в Web Worker (`WebWorkerMLCEngine`).
-5. Ответ парсится в frontend (без зависимости от `response_format`): ищется первый валидный JSON array/object.
-6. Пользователь нажимает «Применить к FMEA».
-7. Frontend вызывает `POST /api/revisions/{id}/apply-local-suggestion/`.
-8. Backend валидирует права/статус ревизии/компонент/SOD, создаёт `LLMSuggestion(provider="webllm")` и `FMEAItem(source="llm")`, пишет audit.
+4. В панели ревизии frontend вызывает `GET /api/knowledge-base/search/` с кодом/типом/описанием компонента и hints. Backend возвращает до 3 реальных инцидентов (`is_demo=false`) с очищенным `rag_excerpt`.
+5. Контекст инцидентов показывается инженеру и добавляется в промпт как справочный блок с запретом копировать устройства, производителей, номера отчётов, даты и формулировки.
+6. Генерация выполняется локально в Web Worker (`WebWorkerMLCEngine`).
+7. Ответ парсится в frontend (без зависимости от `response_format`): ищется первый валидный JSON array/object; предложения с `<...>` отбрасываются.
+8. Пользователь нажимает «Применить к FMEA».
+9. Frontend вызывает `POST /api/revisions/{id}/apply-local-suggestion/` и отправляет сохранённый промпт, использованный для генерации.
+10. Backend валидирует права/статус ревизии/компонент/SOD, создаёт `LLMSuggestion(provider="webllm")` и `FMEAItem(source="llm")`, пишет audit.
 
 ## Prompt / JSON контракт
 
@@ -46,6 +50,7 @@
 - Ожидаемый JSON: массив объектов или `{ "suggestions": [...] }`.
 - Поля: `failure_mode`, `failure_cause`, `failure_effect`, `severity`, `occurrence`, `detection`, `recommended_action`, `source_reference`.
 - S/O/D нормализуются в целые 1..10; отсутствующие текстовые поля получают безопасные дефолты.
+- RAG-блок содержит только проблему, тип события, ключевые слова и очищенный фрагмент описания инцидента. Модель обязана использовать его как фон, а не переносить конкретные устройства, производителей, идентификаторы и даты.
 
 ## API применения
 
@@ -69,7 +74,7 @@ Payload:
 }
 ```
 
-Сервер фиксирует `provider=webllm`, не доверяет provider от клиента.
+Сервер фиксирует `provider=webllm`, не доверяет provider от клиента. Поле `prompt` необязательное: frontend передаёт фактический промпт, использованный для генерации (включая RAG-контекст), для трассируемости в `LLMSuggestion.prompt`.
 
 ## Ограничения и UX
 
@@ -79,6 +84,8 @@ Payload:
 - Отмена загрузки реализована через reset worker/engine; частичный кэш может сохраниться.
 - Отмена генерации использует interrupt + token guard.
 - При применении из ревизии таблица перезагружается; при несохранённых изменениях показывается подтверждение.
+- RAG-поиск лексический: без pgvector и embedding-сервиса; качество зависит от заполненных `component_keywords` и алиасов.
+- Если поиск инцидентов недоступен или ничего не найдено, генерация продолжается без RAG-контекста; это отображается в панели.
 
 ## Проверка на Windows
 
@@ -87,5 +94,6 @@ Payload:
 3. Нажать «Проверить WebGPU».
 4. Загрузить `1.5B` (или `0.5B` при слабом GPU), дождаться прогресса.
 5. Сгенерировать предложения, проверить JSON/карточки.
-6. Открыть draft ревизию, сгенерировать и нажать «Применить к FMEA».
-7. Убедиться, что создан пункт с `source=llm`, а в audit есть request/apply для `LLMSuggestion`.
+6. Открыть draft ревизию, нажать «Сгенерировать локально» и проверить блок «Похожие инциденты FDA MAUDE» (до 3 записей или сообщение об отсутствии контекста).
+7. Нажать «Применить к FMEA» и убедиться, что создан пункт с `source=llm`, а в audit есть request/apply для `LLMSuggestion`.
+8. Проверить, что в `LLMSuggestion.prompt` сохранён промпт с RAG-блоком.

@@ -94,6 +94,50 @@ Ordering: `rpn`, `severity`, `occurrence`, `detection`, `action_priority`, `crea
 
 Ограничения: до 20 МБ, MIME `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `image/png`, `image/jpeg`.
 
+## База инцидентов (MAUDE / RAG)
+
+| Метод | Путь | Доступ | Описание |
+|---|---|---|---|
+| GET | `/api/knowledge-base/search/` | auth | Лексический поиск похожих реальных инцидентов FDA MAUDE для RAG-контекста локального WebLLM. |
+
+Query-параметры: `component_code`, `component_name`, `component_type`, `component_description`, `hints`, `limit` (по умолчанию 3, ограничение 1..5).
+
+Правила:
+- поиск выполняется только по записям `is_demo=false`; демонстрационные `SUPP-*` в RAG не попадают;
+- `component_code` сопоставляется с алиасами компонентов (`apps/knowledge/data/component_aliases.json`);
+- ранжирование — по совпадению ключевых слов/алиасов и вхождению терминов в описание, тип события и название устройства; при отсутствии совпадений используется fallback `icontains`;
+- `rag_excerpt` очищается от номеров отчётов, redaction-маркеров вида `(b)(4)` и дат.
+
+Ответ:
+
+```json
+{
+  "count": 1,
+  "total_incidents": 41,
+  "results": [
+    {
+      "id": 1,
+      "source_id": "maude:9611451-2026-03092",
+      "device_name": "MR850 Respiratory Humidifier",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "No Audible Alarm",
+      "device_problem": "No Audible Alarm",
+      "description": "...",
+      "patient_effect": "...",
+      "event_date": "2026-10-27",
+      "component_keywords": ["alarm", "control unit"],
+      "source_url": "https://www.accessdata.fda.gov/...",
+      "is_demo": false,
+      "score": 25,
+      "matched_terms": ["alarm"],
+      "rag_excerpt": "..."
+    }
+  ]
+}
+```
+
+Импорт данных: `python manage.py import_incidents [--file PATH] [--dry-run]`. Команда идемпотентна по `source_id` и пропускает `SUPP-*` без `is_demo=true`. После `seed_demo` импорт выполняется автоматически.
+
 ## LLM-подсказки
 
 | Метод | Путь | Доступ | Описание |
