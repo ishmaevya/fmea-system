@@ -38,6 +38,7 @@ export interface Product {
   variants_count: number;
   components_count: number;
   revisions_count: number;
+  primary_image_url: string | null;
   created_at: string;
   updated_at: string;
 }
