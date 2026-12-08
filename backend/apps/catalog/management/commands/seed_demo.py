@@ -100,9 +100,9 @@ class Command(BaseCommand):
             product.save()
 
         pump_product, pump_created = MedicalProduct.objects.get_or_create(
-            code="PUMP-001",
+            code="DEMO-PUMP-001",
             defaults={
-                "name": "Насос инфузионный",
+                "name": "Инфузионный насос",
                 "manufacturer": "",
                 "tu_code": "",
                 "description": "Демонстрационный пример изделия для отображения карточки.",
@@ -116,7 +116,7 @@ class Command(BaseCommand):
             self.stdout.write(f"Изделие уже существует: {pump_product.code}")
 
         self.ensure_seed_image(product=product, filename="HUM-001.jpg", user=user)
-        self.ensure_seed_image(product=pump_product, filename="PUMP-001.jpg", user=user)
+        self.ensure_seed_image(product=pump_product, filename="DEMO-PUMP-001.jpg", user=user)
 
         variant_std, _ = ProductVariant.objects.get_or_create(
             product=product,

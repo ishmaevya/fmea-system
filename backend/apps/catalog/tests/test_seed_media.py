@@ -76,7 +76,7 @@ def test_seed_demo_attaches_product_images_idempotently():
     call_command("seed_demo", stdout=StringIO())
 
     humidifier = MedicalProduct.objects.get(code="HUM-001")
-    pump = MedicalProduct.objects.get(code="PUMP-001")
+    pump = MedicalProduct.objects.get(code="DEMO-PUMP-001")
 
     assert (
         Attachment.objects.filter(
@@ -89,7 +89,7 @@ def test_seed_demo_attaches_product_images_idempotently():
     assert (
         Attachment.objects.filter(
             product=pump,
-            original_name="PUMP-001.jpg",
+            original_name="DEMO-PUMP-001.jpg",
             content_type="image/jpeg",
         ).count()
         == 1
