@@ -163,7 +163,7 @@ Query-параметры: `component_code`, `component_name`, `component_type`, 
   "recommended_action": "...",
   "source_reference": "...",
   "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
-  "prompt": "optional prompt metadata"
+  "prompt": "optional: actual prompt including RAG context"
 }
 ```
 
@@ -172,6 +172,7 @@ Query-параметры: `component_code`, `component_name`, `component_type`, 
 - компонент должен принадлежать изделию ревизии;
 - `severity/occurrence/detection` — целые 1..10;
 - `provider` клиент не передаёт: сервер фиксирует `webllm`;
+- `prompt` необязателен и сохраняется в `LLMSuggestion.prompt` для трассируемости;
 - backend создаёт `LLMSuggestion(provider=webllm, status=applied)` + `FMEAItem(source=llm)` и пишет audit.
 
 Текущие providers: `stub` (`model_name=rule-based-demo-v1`, только API/демо — в UI не используется) и `webllm` (модель передаёт frontend, панель «Локальный ИИ»). Stub-ответ содержит `disclaimer`, что это демонстрационная заглушка.
