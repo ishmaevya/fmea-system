@@ -58,5 +58,25 @@
     "Crack",
     "Detachment of Device or Device Component",
     "Incomplete or Inadequate Connection"
+  ],
+  "HOUSING": [
+    "Crack",
+    "Leak/Splash",
+    "Liquid ingress",
+    "Detachment"
+  ],
+  "VENTS": [
+    "Obstruction of Flow",
+    "Overheating",
+    "Noise"
+  ],
+  "POWER_BTN": [
+    "Electrical Failure",
+    "No Audible Alarm"
+  ],
+  "SENSOR_CONN": [
+    "Incomplete or Inadequate Connection",
+    "Disconnection",
+    "Electrical Failure"
   ]
 }

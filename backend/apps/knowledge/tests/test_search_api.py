@@ -68,6 +68,10 @@ def test_search_clamps_limit_to_five(api_client, engineer, make_incident):
         make_incident(
             source_id=f"maude:test-{index:04d}",
             device_name=f"Test Humidifier {index}",
+            event_type=f"Event Type {index}",
+            device_problem=f"Problem {index}",
+            description=f"Unique heater issue description number {index}.",
+            component_keywords=["heater"],
         )
     api_client.force_authenticate(engineer)
 
@@ -124,7 +128,7 @@ def test_search_prefers_diverse_component_relevant_event_types(api_client, engin
         source_id="maude:temp-2",
         event_type="Temperature Problem",
         device_problem="Temperature Problem",
-        description="Stirrer motor was blocked and the temperature could not be controlled.",
+        description="Another temperature problem record.",
         component_keywords=["heater", "temperature control"],
         event_date=date(2025, 1, 4),
         **common,
@@ -168,6 +172,48 @@ def test_search_prefers_diverse_component_relevant_event_types(api_client, engin
     assert "Leak/Splash" in event_types
     assert "Pumping Stopped" in event_types
     assert "Microbial Contamination of Device" not in event_types
+
+
+@pytest.mark.django_db
+def test_search_deduplicates_clustered_incidents(api_client, engineer, make_incident):
+    make_incident(
+        source_id="maude:mr850-1",
+        device_name="MR850 Respiratory Humidifier",
+        event_type="No Audible Alarm",
+        device_problem="No Audible Alarm",
+        description="A distributor in Texas reported the audible alarm was not functioning.",
+        component_keywords=["alarm"],
+    )
+    make_incident(
+        source_id="maude:mr850-2",
+        device_name="MR850 Respiratory Humidifier",
+        event_type="No Audible Alarm",
+        device_problem="No Audible Alarm",
+        description="A distributor in Ohio reported the audible alarm was not functioning.",
+        component_keywords=["alarm"],
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "PANEL", "limit": 5})
+
+    assert response.status_code == 200
+    results = response.json()["results"]
+    assert len(results) == 1
+
+
+@pytest.mark.django_db
+def test_search_translates_russian_hints(api_client, engineer, make_incident):
+    make_incident(
+        source_id="maude:heater-ru",
+        description="The heater overheated during operation.",
+        component_keywords=["heater"],
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"hints": "перегрев нагревателя"})
+
+    assert response.status_code == 200
+    assert response.json()["count"] >= 1
 
 
 @pytest.mark.django_db

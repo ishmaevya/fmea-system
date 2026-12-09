@@ -39,6 +39,11 @@ function cleanText(value: string): string {
     .replace(INLINE_FIELD_LABEL, "$1")
     .replace(/\s+/g, " ")
     .replace(/\s+([,.;:!?])/g, "$1")
+    // Small models occasionally distort common technical words. Normalize the
+    // most frequent artifacts so cards stay readable and duplicates still match.
+    .replace(/вентаци/gi, "вентиляци")
+    .replace(/влжност/gi, "влажност")
+    .replace(/всплойк/gi, "всплеск")
     .trim();
 
   while (LEADING_FIELD_LABEL.test(result)) {
@@ -172,6 +177,25 @@ function hasRedundantEffect(suggestion: LlmSuggestion): boolean {
   );
 }
 
+// Small models sometimes cut the cause mid-sentence ("Проблемы с термостатом,
+// вызванные"). Such a card cannot be shown to an engineer, so drop it.
+const DANGLING_CAUSE_SUFFIX =
+  /(?:вызванн(?:ые|ый|ого|ыми|ая|ое)|приводящ(?:ие|ий|его|ими|ая|ее)|котор(?:ые|ый|ая|ое|ого|ых)|из-за|вследствие|что|при|для|и|или|ибо)\s*$/i;
+
+function hasDanglingCause(suggestion: LlmSuggestion): boolean {
+  const cause = suggestion.failure_cause.trim();
+
+  if (!cause) {
+    return true;
+  }
+
+  if (DANGLING_CAUSE_SUFFIX.test(cause)) {
+    return true;
+  }
+
+  return /[,:;–—-]\s*$/.test(cause);
+}
+
 function getSuggestionRisk(suggestion: LlmSuggestion): number {
   return (
     suggestion.severity * suggestion.occurrence * suggestion.detection
@@ -193,9 +217,18 @@ function isNearDuplicate(
     return true;
   }
 
-  return (
+  if (
     jaccardSimilarity(left.failure_mode, right.failure_cause) >= 0.7 ||
     jaccardSimilarity(right.failure_mode, left.failure_cause) >= 0.7
+  ) {
+    return true;
+  }
+
+  // Same mechanism and same consequence with a slightly reworded title is
+  // still the same card; merge it instead of showing near-identical rows.
+  return (
+    jaccardSimilarity(left.failure_cause, right.failure_cause) >= 0.75 &&
+    jaccardSimilarity(left.failure_effect, right.failure_effect) >= 0.75
   );
 }
 
@@ -430,6 +463,16 @@ export function parseLlmSuggestions(
       .map((value) => normalizeSuggestion(value, fallbackSourceReference))
       .filter((value): value is LlmSuggestion => value !== null)
       .filter((value) => !hasUnresolvedPlaceholder(value))
+      .filter((value) => {
+        if (hasDanglingCause(value)) {
+          console.warn(
+            "[WebLLM] dropped suggestion with dangling cause",
+            value.failure_mode,
+          );
+          return false;
+        }
+        return true;
+      })
       .filter((value) => {
         if (hasRedundantEffect(value)) {
           console.warn(

@@ -13,6 +13,7 @@ from .serializers import FailureIncidentSearchSerializer
 DATA_DIR = Path(__file__).resolve().parent / "data"
 ALIASES_FILE = DATA_DIR / "component_aliases.json"
 EVENT_WEIGHTS_FILE = DATA_DIR / "component_event_weights.json"
+TERM_TRANSLATIONS_FILE = DATA_DIR / "term_translations.json"
 
 
 def _load_json(path: Path, default):
@@ -29,6 +30,10 @@ def _load_aliases() -> dict[str, list[str]]:
 
 def _load_event_weights() -> dict[str, list[str]]:
     return _load_json(EVENT_WEIGHTS_FILE, {})
+
+
+def _load_term_translations() -> dict[str, str]:
+    return _load_json(TERM_TRANSLATIONS_FILE, {})
 
 
 def _normalize(text: str) -> str:
@@ -68,12 +73,27 @@ def _split_terms(raw: str) -> set[str]:
     return terms
 
 
+def _apply_translations(
+    terms: set[str],
+    translations: dict[str, str],
+) -> set[str]:
+    expanded = set(terms)
+    for term in list(terms):
+        for ru_stem, en_term in translations.items():
+            if ru_stem and term.startswith(ru_stem):
+                normalized = _normalize_text(en_term)
+                if normalized:
+                    expanded.add(normalized)
+    return expanded
+
+
 def _collect_query_terms(
     component_code: str,
     component_name: str,
     component_type: str,
     component_description: str,
     aliases: dict[str, list[str]],
+    translations: dict[str, str],
 ) -> set[str]:
     terms: set[str] = set()
 
@@ -86,6 +106,7 @@ def _collect_query_terms(
     for raw in (component_name, component_type, component_description):
         terms.update(_split_terms(raw))
 
+    terms = _apply_translations(terms, translations)
     return terms
 
 
@@ -141,6 +162,19 @@ def _score_incident(
     return score, sorted(matched)
 
 
+def _cluster_signature(incident: FailureIncident) -> tuple[str, str, str]:
+    return (
+        _normalize_text(incident.device_name or ""),
+        _normalize_text(incident.event_type or ""),
+        _normalize_text(incident.device_problem or ""),
+    )
+
+
+def _text_signature(incident: FailureIncident) -> str:
+    base = f"{incident.device_problem or ''} {incident.description or ''}"
+    return _normalize_text(base)[:120]
+
+
 def _select_diverse(
     scored: list[tuple[int, FailureIncident, list[str]]],
     limit: int,
@@ -151,30 +185,28 @@ def _select_diverse(
     )
 
     selected: list[tuple[int, FailureIncident, list[str]]] = []
-    selected_ids: set[int] = set()
     used_event_types: set[str] = set()
+    used_cluster_signatures: set[tuple[str, str, str]] = set()
+    used_text_signatures: set[str] = set()
 
-    # Prefer one incident per event type so the model sees diverse failure themes.
     for item in scored:
         if len(selected) >= limit:
             break
         incident = item[1]
         event_type = _event_type_key(incident)
+        cluster_sig = _cluster_signature(incident)
+        text_sig = _text_signature(incident)
         if event_type in used_event_types:
             continue
-        selected.append(item)
-        selected_ids.add(incident.pk)
-        used_event_types.add(event_type)
-
-    # If the corpus has too few event types, fill the remaining slots.
-    for item in scored:
-        if len(selected) >= limit:
-            break
-        incident = item[1]
-        if incident.pk in selected_ids:
+        if cluster_sig in used_cluster_signatures:
+            continue
+        if text_sig and text_sig in used_text_signatures:
             continue
         selected.append(item)
-        selected_ids.add(incident.pk)
+        used_event_types.add(event_type)
+        used_cluster_signatures.add(cluster_sig)
+        if text_sig:
+            used_text_signatures.add(text_sig)
 
     return selected
 
@@ -205,6 +237,7 @@ class IncidentSearchView(APIView):
 
         aliases = _load_aliases()
         event_weights = _load_event_weights()
+        translations = _load_term_translations()
 
         terms = _collect_query_terms(
             component_code,
@@ -212,8 +245,10 @@ class IncidentSearchView(APIView):
             component_type,
             component_description,
             aliases,
+            translations,
         )
         hint_terms = _split_terms(hints)
+        hint_terms = _apply_translations(hint_terms, translations)
         preferred_events = {
             _normalize_text(event)
             for event in event_weights.get(component_code.upper(), [])
