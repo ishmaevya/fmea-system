@@ -34,6 +34,32 @@ interface EngineMetadata {
   max_storage_buffer_binding_size: number;
 }
 
+/**
+ * The WebLLM worker serializes every failure with `err.toString()` and the
+ * client rejects the promise with that plain string. Without normalization the
+ * real message never reaches the UI (and shows as "Неизвестная ошибка").
+ */
+function toError(value: unknown): Error {
+  if (value instanceof Error) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    return new Error(value.trim());
+  }
+
+  try {
+    const serialized = JSON.stringify(value);
+    if (serialized && serialized !== "{}" && serialized !== "null") {
+      return new Error(serialized);
+    }
+  } catch {
+    // Ignore circular structures and fall back to String(value).
+  }
+
+  return new Error(String(value));
+}
+
 export class LlmLoadCancelledError extends Error {
   constructor() {
     super("Загрузка модели отменена.");
@@ -217,7 +243,8 @@ export async function initLlm(
       await resetEngine();
     }
 
-    throw error;
+    console.error("[WebLLM] model load failed", error);
+    throw toError(error);
   }
 }
 
@@ -237,8 +264,9 @@ export async function generateLlmSuggestions(
   try {
     response = await activeEngine.chat.completions.create({
       messages,
-      temperature: 0.5,
-      top_p: 0.9,
+      temperature: 0.3,
+      top_p: 0.8,
+      repetition_penalty: 1.05,
       max_tokens: 1800,
       stream: false,
     });
@@ -247,7 +275,8 @@ export async function generateLlmSuggestions(
       throw new LlmGenerationCancelledError();
     }
 
-    throw error;
+    console.error("[WebLLM] generation failed", error);
+    throw toError(error);
   }
 
   if (currentGenerationToken !== generationToken) {

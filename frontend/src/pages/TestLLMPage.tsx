@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Alert, Badge, Button, Card, Col, Form, ProgressBar, Row, Spinner } from "react-bootstrap";
 import type { InitProgressReport } from "@mlc-ai/web-llm";
+import { getErrorMessage } from "../api/errors";
 import {
   DEFAULT_LLM_MODEL_ID,
   LLM_MODEL_OPTIONS,
@@ -84,14 +85,6 @@ function formatProgress(progress: number): number {
   return Math.min(100, Math.max(0, Math.round(progress * 100)));
 }
 
-function getErrorMessage(error: unknown): string {
-  if (error instanceof Error && error.message.trim()) {
-    return error.message;
-  }
-
-  return "Произошла непредвиденная ошибка.";
-}
-
 export function TestLLMPage() {
   const [form, setForm] = useState<FormState>(initialForm);
   const [webGpuSupport, setWebGpuSupport] = useState<WebGpuSupport | null>(null);
@@ -169,6 +162,7 @@ export function TestLLMPage() {
       if (cause instanceof LlmLoadCancelledError) {
         setNotice(cause.message);
       } else {
+        console.error("[WebLLM] model load failed", cause);
         setError(getErrorMessage(cause));
       }
       setEngineLoaded(isLlmLoaded());
@@ -222,6 +216,7 @@ export function TestLLMPage() {
       } else if (cause instanceof LlmLoadCancelledError) {
         setNotice(cause.message);
       } else {
+        console.error("[WebLLM] suggestion generation failed", cause);
         setError(getErrorMessage(cause));
       }
       setEngineLoaded(isLlmLoaded());
@@ -349,7 +344,7 @@ export function TestLLMPage() {
               <Alert variant="secondary" className="small">
                 <div className="fw-semibold mb-1">Перед первой загрузкой</div>
                 <div>
-                  Модель весит примерно {selectedModel.id === DEFAULT_LLM_MODEL_ID ? "1.6 ГБ" : "0.95 ГБ"}.
+                  Модель весит примерно 2.5 ГБ.
                   Первая загрузка может занять несколько минут и требует доступ к CDN
                   (huggingface.co, raw.githubusercontent.com).
                 </div>

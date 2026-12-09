@@ -33,6 +33,8 @@
 | GET/POST | `/api/products/{id}/variants/` | auth | Исполнения изделия. |
 | GET/POST | `/api/products/{id}/components/` | auth | Компоненты изделия. |
 
+Ответ изделия содержит `primary_image_url` — ссылку (presigned для S3/MinIO) на первое вложение изображения изделия или `null`.
+
 ### Исполнения
 
 | Метод | Путь | Доступ | Описание |
@@ -94,6 +96,53 @@ Ordering: `rpn`, `severity`, `occurrence`, `detection`, `action_priority`, `crea
 
 Ограничения: до 20 МБ, MIME `application/pdf`, `application/vnd.openxmlformats-officedocument.wordprocessingml.document`, `application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`, `image/png`, `image/jpeg`.
 
+## База инцидентов (MAUDE / RAG)
+
+| Метод | Путь | Доступ | Описание |
+|---|---|---|---|
+| GET | `/api/knowledge-base/search/` | auth | Лексический поиск похожих реальных инцидентов FDA MAUDE для RAG-контекста локального WebLLM. |
+
+Query-параметры: `component_code`, `component_name`, `component_type`, `component_description`, `hints`, `limit` (по умолчанию 3, ограничение 1..5).
+
+Правила:
+- поиск выполняется только по записям `is_demo=false`; демонстрационные `SUPP-*` в RAG не попадают;
+- `component_code` сопоставляется с алиасами компонентов (`apps/knowledge/data/component_aliases.json`);
+- термины ищутся по границам слов; совпадение только по названию устройства не считается релевантным, а название устройства вырезается из описания перед скорингом;
+- приоритетные типы событий задаются в `apps/knowledge/data/component_event_weights.json` (например, для `HEATER` — температура, перегрев, утечка, насос, электрический отказ);
+- результаты дедуплицируются: в первую очередь берётся по одному инциденту на `event_type`, затем оставшиеся места заполняются другими инцидентами;
+- fallback по `icontains` не используется: если релевантных совпадений нет, возвращается пустой список;
+- `rag_excerpt` очищается от номеров отчётов, redaction-маркеров вида `(b)(4)` и дат.
+
+Ответ:
+
+```json
+{
+  "count": 1,
+  "total_incidents": 41,
+  "results": [
+    {
+      "id": 1,
+      "source_id": "maude:9611451-2026-03092",
+      "device_name": "MR850 Respiratory Humidifier",
+      "manufacturer": "Fisher & Paykel Healthcare Ltd",
+      "event_type": "No Audible Alarm",
+      "device_problem": "No Audible Alarm",
+      "description": "...",
+      "patient_effect": "...",
+      "event_date": "2026-10-27",
+      "component_keywords": ["alarm", "control unit"],
+      "source_url": "https://www.accessdata.fda.gov/...",
+      "is_demo": false,
+      "score": 25,
+      "matched_terms": ["alarm"],
+      "rag_excerpt": "..."
+    }
+  ]
+}
+```
+
+Импорт данных: `python manage.py import_incidents [--file PATH] [--dry-run]`. Команда идемпотентна по `source_id` и пропускает `SUPP-*` без `is_demo=true`. После `seed_demo` импорт выполняется автоматически.
+
 ## LLM-подсказки
 
 | Метод | Путь | Доступ | Описание |
@@ -118,8 +167,8 @@ Ordering: `rpn`, `severity`, `occurrence`, `detection`, `action_priority`, `crea
   "detection": 5,
   "recommended_action": "...",
   "source_reference": "...",
-  "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
-  "prompt": "optional prompt metadata"
+  "model_name": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
+  "prompt": "optional: actual prompt including RAG context"
 }
 ```
 
@@ -128,6 +177,7 @@ Ordering: `rpn`, `severity`, `occurrence`, `detection`, `action_priority`, `crea
 - компонент должен принадлежать изделию ревизии;
 - `severity/occurrence/detection` — целые 1..10;
 - `provider` клиент не передаёт: сервер фиксирует `webllm`;
+- `prompt` необязателен и сохраняется в `LLMSuggestion.prompt` для трассируемости;
 - backend создаёт `LLMSuggestion(provider=webllm, status=applied)` + `FMEAItem(source=llm)` и пишет audit.
 
 Текущие providers: `stub` (`model_name=rule-based-demo-v1`, только API/демо — в UI не используется) и `webllm` (модель передаёт frontend, панель «Локальный ИИ»). Stub-ответ содержит `disclaimer`, что это демонстрационная заглушка.

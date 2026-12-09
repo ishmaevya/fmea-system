@@ -36,6 +36,7 @@ INSTALLED_APPS = [
     "apps.core",
     "apps.catalog",
     "apps.fmea",
+    "apps.knowledge",
 ]
 
 MIDDLEWARE = [

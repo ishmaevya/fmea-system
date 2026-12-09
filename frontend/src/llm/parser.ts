@@ -12,26 +12,215 @@ type JsonRecord = Record<string, unknown>;
 const DEFAULT_SOURCE_REFERENCE =
   "Локальная модель WebLLM (проверить инженером)";
 
-const COPIED_TEMPLATE_PHRASES = [
-  "Потеря герметичности корпуса",
-  "Деградация уплотнительного кольца",
-  "Попадание жидкости в электронный блок",
-];
+// Small models occasionally slip into another language (mostly CJK) or echo
+// field labels inside values ("Причина: ..."). Both make the card unreadable,
+// so the parser normalizes text before building a suggestion.
+const INVISIBLE_CHARACTERS = /[\u200B-\u200D\uFEFF]/g;
+const FOREIGN_SCRIPT_CHARACTERS =
+  /[\u3000\u3001-\u303F\u3040-\u30FF\u3100-\u312F\u31A0-\u31BF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFF60\uFF66-\uFF9F]/g;
 
-function isTemplateText(value: string): boolean {
-  return (
-    /<[^>]+>/.test(value) ||
-    COPIED_TEMPLATE_PHRASES.some((phrase) => value.includes(phrase))
-  );
+const FIELD_LABELS =
+  "(?:вид\\s+отказа|название(?:\\s+отказа)?|причин[аы](?:\\s+отказа)?|последстви[ея]|воздействие|эффект|рекомендаци[яи]|действие|failure\\s*mode|cause|effect|recommendation|action)";
+const LEADING_FIELD_LABEL = new RegExp(
+  `^\\s*${FIELD_LABELS}\\s*[:：]\\s*`,
+  "i",
+);
+const INLINE_FIELD_LABEL = new RegExp(
+  `([.;!?]\\s+)${FIELD_LABELS}\\s*[:：]\\s*`,
+  "gi",
+);
+
+function cleanText(value: string): string {
+  let result = value
+    .replace(INVISIBLE_CHARACTERS, "")
+    .replace(FOREIGN_SCRIPT_CHARACTERS, (character) =>
+      character === "\u3000" ? " " : "",
+    )
+    .replace(INLINE_FIELD_LABEL, "$1")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+
+  while (LEADING_FIELD_LABEL.test(result)) {
+    result = result.replace(LEADING_FIELD_LABEL, "").trim();
+  }
+
+  return result;
 }
 
-function isCopiedTemplate(suggestion: LlmSuggestion): boolean {
+function hasPlaceholder(value: string): boolean {
+  return /<[^>]+>/.test(value);
+}
+
+function hasUnresolvedPlaceholder(suggestion: LlmSuggestion): boolean {
   return [
     suggestion.failure_mode,
     suggestion.failure_cause,
     suggestion.failure_effect,
     suggestion.recommended_action,
-  ].some(isTemplateText);
+  ].some(hasPlaceholder);
+}
+
+function normalizeForComparison(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function tokenize(value: string): Set<string> {
+  return new Set(
+    normalizeForComparison(value)
+      .split(" ")
+      .filter((token) => token.length >= 3),
+  );
+}
+
+function jaccardSimilarity(left: string, right: string): number {
+  const leftTokens = tokenize(left);
+  const rightTokens = tokenize(right);
+
+  if (leftTokens.size === 0 || rightTokens.size === 0) {
+    return 0;
+  }
+
+  let intersection = 0;
+  for (const token of leftTokens) {
+    if (rightTokens.has(token)) {
+      intersection += 1;
+    }
+  }
+
+  return intersection / (leftTokens.size + rightTokens.size - intersection);
+}
+
+function buildCharTrigrams(value: string): Set<string> {
+  const normalized = value
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  const trigrams = new Set<string>();
+
+  for (let index = 0; index < normalized.length - 2; index += 1) {
+    const trigram = normalized.slice(index, index + 3);
+    if (trigram.trim().length >= 2) {
+      trigrams.add(trigram);
+    }
+  }
+
+  return trigrams;
+}
+
+function trigramContainment(left: string, right: string): number {
+  const leftTrigrams = buildCharTrigrams(left);
+  const rightTrigrams = buildCharTrigrams(right);
+
+  if (leftTrigrams.size === 0 || rightTrigrams.size === 0) {
+    return 0;
+  }
+
+  let intersection = 0;
+  for (const trigram of leftTrigrams) {
+    if (rightTrigrams.has(trigram)) {
+      intersection += 1;
+    }
+  }
+
+  return intersection / Math.min(leftTrigrams.size, rightTrigrams.size);
+}
+
+function effectRestatesMode(mode: string, effect: string): boolean {
+  const normalizedMode = normalizeForComparison(mode);
+  const normalizedEffect = normalizeForComparison(effect);
+
+  if (!normalizedMode) {
+    return false;
+  }
+
+  if (normalizedEffect.includes(normalizedMode)) {
+    return true;
+  }
+
+  const modeTokens = tokenize(mode);
+  if (modeTokens.size === 0) {
+    return false;
+  }
+
+  const effectTokens = tokenize(effect);
+  let hits = 0;
+  for (const token of modeTokens) {
+    if (effectTokens.has(token)) {
+      hits += 1;
+    }
+  }
+
+  return hits / modeTokens.size >= 0.8;
+}
+
+function hasRedundantEffect(suggestion: LlmSuggestion): boolean {
+  if (effectRestatesMode(suggestion.failure_mode, suggestion.failure_effect)) {
+    return true;
+  }
+
+  return (
+    trigramContainment(suggestion.failure_cause, suggestion.failure_effect) >=
+    0.6
+  );
+}
+
+function getSuggestionRisk(suggestion: LlmSuggestion): number {
+  return (
+    suggestion.severity * suggestion.occurrence * suggestion.detection
+  );
+}
+
+function isNearDuplicate(
+  left: LlmSuggestion,
+  right: LlmSuggestion,
+): boolean {
+  const leftMode = normalizeForComparison(left.failure_mode);
+  const rightMode = normalizeForComparison(right.failure_mode);
+
+  if (leftMode === rightMode) {
+    return true;
+  }
+
+  if (jaccardSimilarity(leftMode, rightMode) >= 0.7) {
+    return true;
+  }
+
+  return (
+    jaccardSimilarity(left.failure_mode, right.failure_cause) >= 0.7 ||
+    jaccardSimilarity(right.failure_mode, left.failure_cause) >= 0.7
+  );
+}
+
+function dedupeSuggestions(suggestions: LlmSuggestion[]): LlmSuggestion[] {
+  const unique: LlmSuggestion[] = [];
+
+  for (const suggestion of suggestions) {
+    const duplicateIndex = unique.findIndex((existing) =>
+      isNearDuplicate(existing, suggestion),
+    );
+
+    if (duplicateIndex === -1) {
+      unique.push(suggestion);
+      continue;
+    }
+
+    if (
+      getSuggestionRisk(suggestion) >
+      getSuggestionRisk(unique[duplicateIndex])
+    ) {
+      unique[duplicateIndex] = suggestion;
+    }
+  }
+
+  return unique;
 }
 
 function isRecord(value: unknown): value is JsonRecord {
@@ -43,7 +232,11 @@ function firstString(record: JsonRecord, keys: string[]): string | undefined {
     const value = record[key];
 
     if (typeof value === "string" && value.trim()) {
-      return value.trim();
+      const cleaned = cleanText(value);
+
+      if (cleaned) {
+        return cleaned;
+      }
     }
   }
 
@@ -233,10 +426,22 @@ export function parseLlmSuggestions(
       continue;
     }
 
-    const suggestions = suggestionArray
+    const normalizedSuggestions = suggestionArray
       .map((value) => normalizeSuggestion(value, fallbackSourceReference))
       .filter((value): value is LlmSuggestion => value !== null)
-      .filter((value) => !isCopiedTemplate(value));
+      .filter((value) => !hasUnresolvedPlaceholder(value))
+      .filter((value) => {
+        if (hasRedundantEffect(value)) {
+          console.warn(
+            "[WebLLM] dropped suggestion with redundant effect",
+            value.failure_mode,
+          );
+          return false;
+        }
+        return true;
+      });
+
+    const suggestions = dedupeSuggestions(normalizedSuggestions);
 
     if (suggestions.length > 0) {
       return {

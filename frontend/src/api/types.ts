@@ -38,6 +38,7 @@ export interface Product {
   variants_count: number;
   components_count: number;
   revisions_count: number;
+  primary_image_url: string | null;
   created_at: string;
   updated_at: string;
 }
@@ -274,6 +275,30 @@ export interface SuggestionResponse {
     recommended_action: string;
     source_reference: string;
   }>;
+}
+
+export interface IncidentResult {
+  id: number;
+  source_id: string;
+  device_name: string;
+  manufacturer: string;
+  event_type: string;
+  device_problem: string;
+  description: string;
+  patient_effect: string;
+  event_date: string | null;
+  component_keywords: string[];
+  source_url: string;
+  is_demo: boolean;
+  score: number;
+  matched_terms: string[];
+  rag_excerpt: string;
+}
+
+export interface IncidentSearchResponse {
+  count: number;
+  total_incidents: number;
+  results: IncidentResult[];
 }
 
 export interface ApplyLocalSuggestionInput {

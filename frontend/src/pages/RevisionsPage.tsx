@@ -187,13 +187,13 @@ export function RevisionsPage() {
                           </Link>
                           <Link
                             to={`/revisions/${revision.id}/graph`}
-                            className="fmea-button fmea-button-blue"
+                            className="fmea-button"
                           >
                             Граф
                           </Link>
                           <Link
                             to={`/revisions/${revision.id}/report`}
-                            className="fmea-button fmea-button-blue"
+                            className="fmea-button"
                           >
                             Отчёт
                           </Link>
