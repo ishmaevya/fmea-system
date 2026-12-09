@@ -122,7 +122,6 @@ export function LocalAiAssistant({
   const [progress, setProgress] = useState<InitProgressReport | null>(null);
   const [suggestions, setSuggestions] = useState<DraftSuggestion[]>([]);
   const [rawResponse, setRawResponse] = useState("");
-  const [runtimeInfo, setRuntimeInfo] = useState("");
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [parseError, setParseError] = useState("");
@@ -178,6 +177,7 @@ export function LocalAiAssistant({
       if (cause instanceof LlmLoadCancelledError) {
         setNotice(cause.message);
       } else {
+        console.error("[WebLLM] model load failed", cause);
         setError(getErrorMessage(cause));
       }
       setEngineLoaded(isLlmLoaded());
@@ -230,7 +230,8 @@ export function LocalAiAssistant({
       ragContext = toRagContext(found);
       setIncidents(found);
       setIncidentStatus(found.length > 0 ? "ready" : "empty");
-    } catch {
+    } catch (cause) {
+      console.warn("[WebLLM] incident search failed", cause);
       setIncidentStatus("error");
       setIncidentNotice(
         "Не удалось загрузить контекст инцидентов FDA MAUDE. Генерация продолжится без RAG-контекста.",
@@ -263,9 +264,6 @@ export function LocalAiAssistant({
       setRawResponse(result.raw_response);
       setEngineLoaded(true);
       setLoadedModelId(result.model_id);
-      setRuntimeInfo(
-        `GPU: ${result.gpu_vendor} · maxStorageBufferBindingSize: ${formatBytes(result.max_storage_buffer_binding_size)}`,
-      );
       setNotice(`Сгенерировано предложений: ${result.suggestions.length}. Проверьте их перед применением.`);
     } catch (cause) {
       if (cause instanceof LlmGenerationCancelledError || cause instanceof LlmLoadCancelledError) {
@@ -274,6 +272,7 @@ export function LocalAiAssistant({
         setParseError(cause.message);
         setRawResponse(cause.rawResponse);
       } else {
+        console.error("[WebLLM] suggestion generation failed", cause);
         setError(getErrorMessage(cause));
       }
       setEngineLoaded(isLlmLoaded());
@@ -294,7 +293,6 @@ export function LocalAiAssistant({
     setEngineLoaded(false);
     setLoadedModelId(null);
     setProgress(null);
-    setRuntimeInfo("");
     setNotice("Локальный движок выгружен из памяти.");
   };
 
@@ -359,6 +357,7 @@ export function LocalAiAssistant({
       setNotice("Предложение применено: пункт FMEA добавлен в ревизию.");
       await onApplied();
     } catch (cause) {
+      console.error("[WebLLM] failed to apply suggestion", cause);
       setError(getErrorMessage(cause));
     } finally {
       setBusySuggestionId(null);
@@ -369,30 +368,17 @@ export function LocalAiAssistant({
     <Card className="table-panel local-ai-panel">
       <Card.Body>
         <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-          <div>
-            <h2 className="home-section-title mb-1">Локальный ИИ (WebLLM)</h2>
-            <p className="text-muted small mb-0">
-              Генерация выполняется в браузере. В backend сохраняются только явно применённые предложения.
-            </p>
-          </div>
+          <h2 className="home-section-title mb-0">Локальный ИИ (WebLLM)</h2>
           <Badge bg={engineLoaded ? "success" : "secondary"}>
             {engineLoaded ? "Модель загружена" : "Модель не загружена"}
           </Badge>
         </div>
 
-        <Alert variant="secondary" className="small">
-          <div className="fw-semibold mb-1">Перед первой загрузкой</div>
-          <div>
-            Модель весит примерно {modelId === DEFAULT_LLM_MODEL_ID ? "1.6 ГБ" : "0.95 ГБ"}.
-            Нужен доступ к CDN (`huggingface.co`, `raw.githubusercontent.com`). Повторные запуски используют Cache API браузера.
-          </div>
-        </Alert>
-
         {notice && <Alert variant="info">{notice}</Alert>}
         {error && <Alert variant="danger">{error}</Alert>}
         {parseError && <Alert variant="warning">{parseError}</Alert>}
 
-        <Row className="g-3 align-items-end mb-3">
+        <Row className="g-3 align-items-start mb-3">
           <Col md={4}>
             <Form.Group>
               <Form.Label>Модель</Form.Label>
@@ -494,11 +480,6 @@ export function LocalAiAssistant({
           </div>
         )}
 
-        <div className="small text-muted mb-3">
-          Загруженная модель: {loadedModelId ?? "нет"}
-          {runtimeInfo ? ` · ${runtimeInfo}` : ""}
-        </div>
-
         {incidentStatus !== "idle" && (
           <div className="local-ai-incidents mb-3">
             <div className="d-flex align-items-center gap-2 mb-1">
@@ -521,10 +502,6 @@ export function LocalAiAssistant({
 
             {incidents.length > 0 && (
               <>
-                <div className="small text-muted mb-2">
-                  Используются только как справочный контекст. Модель не должна переносить названия
-                  устройств, номера отчётов и даты.
-                </div>
                 <ul className="local-ai-incident-list mb-0">
                   {incidents.map((incident) => (
                     <li key={incident.id}>
@@ -552,16 +529,18 @@ export function LocalAiAssistant({
           </Alert>
         )}
 
-        {suggestions.length > 0 ? (
+        {suggestions.length > 0 && (
           <div className="suggestion-list">
             {suggestions.map((suggestion) => (
               <Card key={suggestion.id} className="suggestion-card">
                 <Card.Body>
                   <div className="suggestion-card-head">
                     <strong>{suggestion.failure_mode}</strong>
-                    <span className={`suggestion-status suggestion-status-${suggestion.status === "new" ? "new" : suggestion.status === "applied" ? "applied" : "rejected"}`}>
-                      {suggestion.status === "new" ? "Новая" : suggestion.status === "applied" ? "Применена" : "Отклонена"}
-                    </span>
+                    {suggestion.status !== "new" && (
+                      <span className={`suggestion-status suggestion-status-${suggestion.status}`}>
+                        {suggestion.status === "applied" ? "Применена" : "Отклонена"}
+                      </span>
+                    )}
                   </div>
 
                   <div className="suggestion-item">
@@ -572,10 +551,18 @@ export function LocalAiAssistant({
                       <div><span className="suggestion-label">Источник:</span> {suggestion.source_reference}</div>
                     </div>
                     <div className="suggestion-scores">
-                      <span>S {suggestion.severity}</span>
-                      <span>O {suggestion.occurrence}</span>
-                      <span>D {suggestion.detection}</span>
-                      <strong>RPN {suggestion.severity * suggestion.occurrence * suggestion.detection}</strong>
+                      <span title="Тяжесть последствия">
+                        <span className="suggestion-score-key">S</span> {suggestion.severity}
+                      </span>
+                      <span title="Вероятность возникновения">
+                        <span className="suggestion-score-key">O</span> {suggestion.occurrence}
+                      </span>
+                      <span title="Вероятность обнаружения">
+                        <span className="suggestion-score-key">D</span> {suggestion.detection}
+                      </span>
+                      <strong title="Risk Priority Number">
+                        RPN {suggestion.severity * suggestion.occurrence * suggestion.detection}
+                      </strong>
                     </div>
                   </div>
 
@@ -603,8 +590,6 @@ export function LocalAiAssistant({
               </Card>
             ))}
           </div>
-        ) : (
-          <div className="text-muted">Локальные предложения ещё не сгенерированы.</div>
         )}
 
         {rawResponse && (

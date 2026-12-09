@@ -177,7 +177,7 @@ curl -X POST http://localhost:8000/api/auth/token/ \
 Требования:
 - Chrome или Edge 113+ с включённым WebGPU/аппаратным ускорением (рекомендуется проверка на Windows-ноутбуке с дискретным/мощным GPU).
 - Первая загрузка модели скачивает веса из CDN (`huggingface.co`, `raw.githubusercontent.com`), далее используется Cache API браузера.
-- Модель по умолчанию: `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` (~1.6 GB VRAM); fallback: `Qwen2.5-0.5B-Instruct-q4f16_1-MLC` (~0.95 GB).
+- Модель по умолчанию: `Qwen2.5-3B-Instruct-q4f16_1-MLC` (~2.5 GB VRAM).
 
 Ограничения:
 - Работает только в secure context (`localhost`/HTTPS). На старых iGPU/в Safari/Firefox может быть недоступен.

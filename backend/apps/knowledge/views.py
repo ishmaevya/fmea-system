@@ -3,7 +3,6 @@ import re
 from datetime import date
 from pathlib import Path
 
-from django.db.models import Q
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
@@ -11,19 +10,173 @@ from rest_framework.views import APIView
 from .models import FailureIncident
 from .serializers import FailureIncidentSearchSerializer
 
-ALIASES_FILE = Path(__file__).resolve().parent / "data" / "component_aliases.json"
+DATA_DIR = Path(__file__).resolve().parent / "data"
+ALIASES_FILE = DATA_DIR / "component_aliases.json"
+EVENT_WEIGHTS_FILE = DATA_DIR / "component_event_weights.json"
+
+
+def _load_json(path: Path, default):
+    try:
+        with path.open("r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return default
 
 
 def _load_aliases() -> dict[str, list[str]]:
-    try:
-        with ALIASES_FILE.open("r", encoding="utf-8") as f:
-            return json.load(f)
-    except Exception:
-        return {}
+    return _load_json(ALIASES_FILE, {})
+
+
+def _load_event_weights() -> dict[str, list[str]]:
+    return _load_json(EVENT_WEIGHTS_FILE, {})
 
 
 def _normalize(text: str) -> str:
-    return (text or "").strip().lower()
+    return (text or "").strip().lower().replace("ё", "е")
+
+
+def _normalize_text(text: str) -> str:
+    text = re.sub(r"[^a-zа-я0-9]+", " ", _normalize(text))
+    return " ".join(text.split())
+
+
+def _phrase_pattern(term: str) -> re.Pattern[str]:
+    return re.compile(rf"(?<![a-zа-я0-9]){re.escape(term)}(?![a-zа-я0-9])")
+
+
+def _build_patterns(terms: set[str]) -> dict[str, re.Pattern[str]]:
+    return {term: _phrase_pattern(term) for term in terms if term}
+
+
+def _match_terms(text: str, patterns: dict[str, re.Pattern[str]]) -> set[str]:
+    return {term for term, pattern in patterns.items() if pattern.search(text)}
+
+
+def _strip_device_name(text: str, device_name: str) -> str:
+    normalized_device = _normalize_text(device_name)
+    if normalized_device:
+        text = text.replace(normalized_device, " ")
+    return " ".join(text.split())
+
+
+def _split_terms(raw: str) -> set[str]:
+    terms = set()
+    for part in re.split(r"[\s,;:/\\|]+", _normalize(raw)):
+        normalized = _normalize_text(part)
+        if len(normalized) >= 3:
+            terms.add(normalized)
+    return terms
+
+
+def _collect_query_terms(
+    component_code: str,
+    component_name: str,
+    component_type: str,
+    component_description: str,
+    aliases: dict[str, list[str]],
+) -> set[str]:
+    terms: set[str] = set()
+
+    if component_code and component_code.upper() in aliases:
+        for alias in aliases[component_code.upper()]:
+            normalized = _normalize_text(alias)
+            if normalized:
+                terms.add(normalized)
+
+    for raw in (component_name, component_type, component_description):
+        terms.update(_split_terms(raw))
+
+    return terms
+
+
+def _event_type_key(incident: FailureIncident) -> str:
+    return _normalize_text(incident.event_type or "")
+
+
+def _score_incident(
+    incident: FailureIncident,
+    term_patterns: dict[str, re.Pattern[str]],
+    hint_patterns: dict[str, re.Pattern[str]],
+    preferred_event_patterns: dict[str, re.Pattern[str]],
+) -> tuple[int, list[str]] | None:
+    matched: set[str] = set()
+    score = 0
+
+    keyword_text = " ".join(
+        _normalize_text(keyword) for keyword in (incident.component_keywords or [])
+    )
+    keyword_hits = _match_terms(keyword_text, term_patterns)
+    if keyword_hits:
+        score += min(len(keyword_hits) * 8, 24)
+        matched.update(keyword_hits)
+
+    narrative = _normalize_text(
+        " ".join(
+            [
+                incident.description or "",
+                incident.device_problem or "",
+                incident.event_type or "",
+                incident.patient_effect or "",
+            ]
+        )
+    )
+    narrative = _strip_device_name(narrative, incident.device_name or "")
+    narrative_hits = _match_terms(narrative, term_patterns)
+    if narrative_hits:
+        score += min(len(narrative_hits) * 4, 12)
+        matched.update(narrative_hits)
+
+    hint_hits = _match_terms(narrative, hint_patterns) | _match_terms(keyword_text, hint_patterns)
+    if hint_hits:
+        score += min(len(hint_hits) * 6, 12)
+        matched.update(hint_hits)
+
+    event_text = _normalize_text(incident.event_type or "")
+    if preferred_event_patterns and _match_terms(event_text, preferred_event_patterns):
+        score += 6
+
+    if score <= 0:
+        return None
+
+    return score, sorted(matched)
+
+
+def _select_diverse(
+    scored: list[tuple[int, FailureIncident, list[str]]],
+    limit: int,
+) -> list[tuple[int, FailureIncident, list[str]]]:
+    scored.sort(
+        key=lambda item: (item[0], item[1].event_date or date.min),
+        reverse=True,
+    )
+
+    selected: list[tuple[int, FailureIncident, list[str]]] = []
+    selected_ids: set[int] = set()
+    used_event_types: set[str] = set()
+
+    # Prefer one incident per event type so the model sees diverse failure themes.
+    for item in scored:
+        if len(selected) >= limit:
+            break
+        incident = item[1]
+        event_type = _event_type_key(incident)
+        if event_type in used_event_types:
+            continue
+        selected.append(item)
+        selected_ids.add(incident.pk)
+        used_event_types.add(event_type)
+
+    # If the corpus has too few event types, fill the remaining slots.
+    for item in scored:
+        if len(selected) >= limit:
+            break
+        incident = item[1]
+        if incident.pk in selected_ids:
+            continue
+        selected.append(item)
+        selected_ids.add(incident.pk)
+
+    return selected
 
 
 def _make_excerpt(incident: FailureIncident) -> str:
@@ -51,87 +204,47 @@ class IncidentSearchView(APIView):
         limit = max(1, min(limit, 5))
 
         aliases = _load_aliases()
-        terms = set()
-        if component_code and component_code.upper() in aliases:
-            terms.update([t.lower() for t in aliases[component_code.upper()]])
-        for raw in [component_name, component_type, component_description, hints]:
-            if raw:
-                for part in re.split(r"[\s,;:/\\|]+", raw):
-                    p = part.strip().lower()
-                    if len(p) >= 3:
-                        terms.add(p)
+        event_weights = _load_event_weights()
+
+        terms = _collect_query_terms(
+            component_code,
+            component_name,
+            component_type,
+            component_description,
+            aliases,
+        )
+        hint_terms = _split_terms(hints)
+        preferred_events = {
+            _normalize_text(event)
+            for event in event_weights.get(component_code.upper(), [])
+            if _normalize_text(event)
+        }
+
+        term_patterns = _build_patterns(terms)
+        hint_patterns = _build_patterns(hint_terms)
+        preferred_event_patterns = _build_patterns(preferred_events)
 
         qs = FailureIncident.objects.filter(is_demo=False)
-        incidents = list(qs)
-
         scored = []
-        for inc in incidents:
-            score = 0
-            matched = set()
-            inc_keywords = [_normalize(x) for x in (inc.component_keywords or [])]
-            inc_text = " ".join(
-                [
-                    _normalize(inc.description),
-                    _normalize(inc.device_problem),
-                    _normalize(inc.event_type),
-                    _normalize(inc.device_name),
-                ]
+        for incident in qs:
+            result = _score_incident(
+                incident,
+                term_patterns,
+                hint_patterns,
+                preferred_event_patterns,
             )
+            if result is not None:
+                score, matched = result
+                scored.append((score, incident, matched))
 
-            keyword_overlap = False
-            for t in terms:
-                if any(t in kw or kw in t for kw in inc_keywords):
-                    keyword_overlap = True
-                    matched.add(t)
-            if keyword_overlap:
-                score += 10
-                extra = 0
-                for t in terms:
-                    if any(t in kw or kw in t for kw in inc_keywords):
-                        extra += 1
-                if extra > 1:
-                    score += min((extra - 1) * 2, 10)
-
-            hint_hits = 0
-            for t in terms:
-                if t in inc_text:
-                    matched.add(t)
-                    hint_hits += 1
-            if hint_hits:
-                score += min(hint_hits * 5, 15)
-
-            if component_type and component_type in _normalize(inc.event_type) + " " + _normalize(
-                inc.device_problem
-            ) + " " + _normalize(inc.description):
-                score += 3
-
-            if score > 0:
-                scored.append((score, inc, sorted(matched)))
-
-        if scored:
-            scored.sort(
-                key=lambda x: (x[0], x[1].event_date or date.min),
-                reverse=True,
-            )
-            top = scored[:limit]
-        elif terms:
-            fallback_q = Q()
-            for term in terms:
-                fallback_q |= (
-                    Q(device_problem__icontains=term)
-                    | Q(description__icontains=term)
-                    | Q(device_name__icontains=term)
-                )
-            top = [(1, inc, []) for inc in qs.filter(fallback_q).distinct()[:limit]]
-        else:
-            top = []
+        top = _select_diverse(scored, limit) if (terms or hint_terms) else []
 
         results = []
-        for score, inc, matched in top:
-            data = FailureIncidentSearchSerializer(inc).data
+        for score, incident, matched in top:
+            data = FailureIncidentSearchSerializer(incident).data
             data["score"] = score
             data["matched_terms"] = matched
-            data["rag_excerpt"] = _make_excerpt(inc)
+            data["rag_excerpt"] = _make_excerpt(incident)
             results.append(data)
 
         return Response(

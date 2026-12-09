@@ -10,8 +10,8 @@
 - `frontend/src/llm/model.ts` — список поддерживаемых моделей и ID.
 - `frontend/src/workers/llmWorker.ts` — Web Worker с `WebWorkerMLCEngineHandler`.
 - `frontend/src/services/llmService.ts` — singleton engine, init/progress/cancel/generate/parse.
-- `frontend/src/llm/prompt.ts` — bilingual few-shot prompt и вставка RAG-контекста.
-- `frontend/src/llm/parser.ts` — извлечение JSON, валидация и нормализация полей; отбрасываются только ответы с неразрешёнными `<...>`.
+- `frontend/src/llm/prompt.ts` — bilingual few-shot prompt, вставка RAG-контекста и подсказки типовых категорий отказов по типу компонента.
+- `frontend/src/llm/parser.ts` — извлечение JSON, валидация и нормализация полей (удаление иноязычных символов и служебных префиксов), дедупликация похожих предложений и отбрасывание карточек, где последствие повторяет причину или вид отказа; отбрасываются только ответы с неразрешёнными `<...>`.
 - `frontend/src/api/incidents.ts` — клиент поиска инцидентов.
 - `frontend/src/pages/TestLLMPage.tsx` — изолированная тестовая страница `/test-llm` (без RAG).
 - `frontend/src/components/LocalAiAssistant.tsx` — панель в `RevisionPage`: поиск инцидентов, показ контекста, генерация и применение.
@@ -22,14 +22,13 @@
 
 ## Модели
 
-Проверено по `@mlc-ai/web-llm@0.2.89` (`prebuiltAppConfig`):
+Версия `@mlc-ai/web-llm` закреплена на `0.2.82` из-за регрессии `shapeCache` в `0.2.83+` (ошибка `Object has already been disposed` при длинных промптах). Проверено по `prebuiltAppConfig`:
 
 | Модель | ID | VRAM (оценка) | Роль |
 |---|---|---:|---|
-| Qwen2.5 1.5B q4f16 | `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` | 1629.75 MB | default для мощного ноутбука |
-| Qwen2.5 0.5B q4f16 | `Qwen2.5-0.5B-Instruct-q4f16_1-MLC` | 944.62 MB | fallback для слабого GPU |
+| Qwen2.5 3B q4f16 | `Qwen2.5-3B-Instruct-q4f16_1-MLC` | 2504.76 MB | единственная поддерживаемая модель |
 
-При инициализации сервис логирует выбранный model ID, GPU vendor и max storage buffer binding size. `getMLCEngineInfo()` в web-llm 0.2.89 отсутствует.
+При инициализации сервис логирует выбранный model ID, GPU vendor и max storage buffer binding size. `getMLCEngineInfo()` в web-llm 0.2.82 отсутствует.
 
 ## Поток данных
 
@@ -69,7 +68,7 @@ Payload:
   "detection": 5,
   "recommended_action": "...",
   "source_reference": "...",
-  "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+  "model_name": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
   "prompt": "optional"
 }
 ```
@@ -84,7 +83,7 @@ Payload:
 - Отмена загрузки реализована через reset worker/engine; частичный кэш может сохраниться.
 - Отмена генерации использует interrupt + token guard.
 - При применении из ревизии таблица перезагружается; при несохранённых изменениях показывается подтверждение.
-- RAG-поиск лексический: без pgvector и embedding-сервиса; качество зависит от заполненных `component_keywords` и алиасов.
+- RAG-поиск лексический: без pgvector и embedding-сервиса; качество зависит от заполненных `component_keywords`, алиасов и приоритетов типов событий (`component_event_weights.json`). Результаты дедуплицируются по `event_type`, чтобы в контекст не попадали одинаковые проблемы.
 - Если поиск инцидентов недоступен или ничего не найдено, генерация продолжается без RAG-контекста; это отображается в панели.
 
 ## Проверка на Windows
@@ -92,7 +91,7 @@ Payload:
 1. Запустить backend/frontend на Windows: `docker compose up --build -d` (для S3-режима — `docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d`). Frontend будет доступен на `http://localhost:5173`.
 2. Открыть Chrome/Edge: `http://localhost:5173/test-llm`.
 3. Нажать «Проверить WebGPU».
-4. Загрузить `1.5B` (или `0.5B` при слабом GPU), дождаться прогресса.
+4. Загрузить `3B`, дождаться прогресса.
 5. Сгенерировать предложения, проверить JSON/карточки.
 6. Открыть draft ревизию, нажать «Сгенерировать локально» и проверить блок «Похожие инциденты FDA MAUDE» (до 3 записей или сообщение об отсутствии контекста).
 7. Нажать «Применить к FMEA» и убедиться, что создан пункт с `source=llm`, а в audit есть request/apply для `LLMSuggestion`.

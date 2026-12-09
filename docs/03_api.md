@@ -107,7 +107,10 @@ Query-параметры: `component_code`, `component_name`, `component_type`, 
 Правила:
 - поиск выполняется только по записям `is_demo=false`; демонстрационные `SUPP-*` в RAG не попадают;
 - `component_code` сопоставляется с алиасами компонентов (`apps/knowledge/data/component_aliases.json`);
-- ранжирование — по совпадению ключевых слов/алиасов и вхождению терминов в описание, тип события и название устройства; при отсутствии совпадений используется fallback `icontains`;
+- термины ищутся по границам слов; совпадение только по названию устройства не считается релевантным, а название устройства вырезается из описания перед скорингом;
+- приоритетные типы событий задаются в `apps/knowledge/data/component_event_weights.json` (например, для `HEATER` — температура, перегрев, утечка, насос, электрический отказ);
+- результаты дедуплицируются: в первую очередь берётся по одному инциденту на `event_type`, затем оставшиеся места заполняются другими инцидентами;
+- fallback по `icontains` не используется: если релевантных совпадений нет, возвращается пустой список;
 - `rag_excerpt` очищается от номеров отчётов, redaction-маркеров вида `(b)(4)` и дат.
 
 Ответ:
@@ -164,7 +167,7 @@ Query-параметры: `component_code`, `component_name`, `component_type`, 
   "detection": 5,
   "recommended_action": "...",
   "source_reference": "...",
-  "model_name": "Qwen2.5-1.5B-Instruct-q4f16_1-MLC",
+  "model_name": "Qwen2.5-3B-Instruct-q4f16_1-MLC",
   "prompt": "optional: actual prompt including RAG context"
 }
 ```

@@ -1,0 +1,62 @@
+{
+  "HEATER": [
+    "Temperature Problem",
+    "Overheating",
+    "Leak/Splash",
+    "Pumping Problem",
+    "Pumping Stopped",
+    "Electrical Failure"
+  ],
+  "THERMOSTAT": [
+    "Temperature Problem",
+    "Overheating",
+    "No Audible Alarm",
+    "Electrical Failure"
+  ],
+  "SENSOR_TH": [
+    "Temperature Problem",
+    "Overheating",
+    "No Audible Alarm"
+  ],
+  "BU": [
+    "Electrical Failure",
+    "No Audible Alarm",
+    "Pumping Problem"
+  ],
+  "PANEL": [
+    "No Audible Alarm",
+    "Electrical Failure"
+  ],
+  "CHAMBER": [
+    "Leak/Splash",
+    "Fluid/Blood Leak",
+    "Chamber Seal Degradation",
+    "Inadequate Humidification"
+  ],
+  "CHAMBER_BASE": [
+    "Leak/Splash",
+    "Fluid/Blood Leak",
+    "Chamber Seal Degradation"
+  ],
+  "AUTOFILL": [
+    "Leak/Splash",
+    "Fluid/Blood Leak",
+    "Obstruction of Flow"
+  ],
+  "POWER_CABLE": [
+    "Electrical Failure"
+  ],
+  "HEATER_ADAPTER": [
+    "Electrical Failure",
+    "Circuit Failure"
+  ],
+  "CIRCUIT": [
+    "Leak/Splash",
+    "Gas/Air Leak",
+    "Obstruction of Flow",
+    "Disconnection",
+    "Crack",
+    "Detachment of Device or Device Component",
+    "Incomplete or Inadequate Connection"
+  ]
+}

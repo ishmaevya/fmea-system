@@ -1,3 +1,5 @@
+from datetime import date
+
 import pytest
 
 from apps.knowledge.models import FailureIncident
@@ -102,3 +104,85 @@ def test_search_without_terms_returns_empty_result(api_client, engineer, make_in
     data = response.json()
     assert data["count"] == 0
     assert data["total_incidents"] == FailureIncident.objects.filter(is_demo=False).count()
+
+
+@pytest.mark.django_db
+def test_search_prefers_diverse_component_relevant_event_types(api_client, engineer, make_incident):
+    common = {
+        "device_name": "Heater Cooler 3T System",
+    }
+    make_incident(
+        source_id="maude:temp-1",
+        event_type="Temperature Problem",
+        device_problem="Temperature Problem",
+        description="Temperature problem during operation.",
+        component_keywords=["heater", "temperature control"],
+        event_date=date(2025, 1, 5),
+        **common,
+    )
+    make_incident(
+        source_id="maude:temp-2",
+        event_type="Temperature Problem",
+        device_problem="Temperature Problem",
+        description="Stirrer motor was blocked and the temperature could not be controlled.",
+        component_keywords=["heater", "temperature control"],
+        event_date=date(2025, 1, 4),
+        **common,
+    )
+    make_incident(
+        source_id="maude:leak-1",
+        event_type="Leak/Splash",
+        device_problem="Leak/Splash",
+        description="Water leak from the housing.",
+        component_keywords=["heater", "water"],
+        event_date=date(2025, 1, 3),
+        **common,
+    )
+    make_incident(
+        source_id="maude:pump-1",
+        event_type="Pumping Stopped",
+        device_problem="Pumping Stopped",
+        description="Pump stopped during operation.",
+        component_keywords=["pump", "heater"],
+        event_date=date(2025, 1, 2),
+        **common,
+    )
+    make_incident(
+        source_id="maude:micro-1",
+        event_type="Microbial Contamination of Device",
+        device_problem="Microbial Contamination of Device",
+        description="Microbial contamination issue.",
+        component_keywords=["water", "contamination", "heater"],
+        event_date=date(2025, 1, 6),
+        **common,
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "HEATER", "limit": 3})
+
+    assert response.status_code == 200
+    results = response.json()["results"]
+    event_types = [result["event_type"] for result in results]
+
+    assert event_types.count("Temperature Problem") == 1
+    assert "Leak/Splash" in event_types
+    assert "Pumping Stopped" in event_types
+    assert "Microbial Contamination of Device" not in event_types
+
+
+@pytest.mark.django_db
+def test_search_ignores_device_name_only_matches(api_client, engineer, make_incident):
+    make_incident(
+        source_id="maude:device-only",
+        device_name="Heater Cooler 3T System",
+        event_type="Crack",
+        device_problem="Crack",
+        description="The device was returned for evaluation.",
+        component_keywords=[],
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "HEATER"})
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 0
