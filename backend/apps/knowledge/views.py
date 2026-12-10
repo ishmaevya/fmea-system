@@ -1,5 +1,6 @@
 import json
 import re
+from collections import Counter
 from datetime import date
 from pathlib import Path
 
@@ -14,6 +15,48 @@ DATA_DIR = Path(__file__).resolve().parent / "data"
 ALIASES_FILE = DATA_DIR / "component_aliases.json"
 EVENT_WEIGHTS_FILE = DATA_DIR / "component_event_weights.json"
 TERM_TRANSLATIONS_FILE = DATA_DIR / "term_translations.json"
+
+# At most two incidents of the same event type may enter one RAG context.
+MAX_PER_EVENT_TYPE = 2
+
+# Corporate words that are too generic to be treated as a device brand.
+GENERIC_NAME_WORDS = {
+    "adult",
+    "and",
+    "breathing",
+    "cannula",
+    "circuit",
+    "company",
+    "corp",
+    "corporation",
+    "device",
+    "direct",
+    "dual",
+    "for",
+    "gmbh",
+    "healthcare",
+    "heated",
+    "humidifier",
+    "inc",
+    "industries",
+    "infant",
+    "interface",
+    "kg",
+    "kgaa",
+    "kit",
+    "ltd",
+    "medical",
+    "nasal",
+    "of",
+    "patient",
+    "respiratory",
+    "set",
+    "single",
+    "system",
+    "the",
+    "use",
+    "with",
+}
 
 
 def _load_json(path: Path, default):
@@ -111,7 +154,8 @@ def _collect_query_terms(
 
 
 def _event_type_key(incident: FailureIncident) -> str:
-    return _normalize_text(incident.event_type or "")
+    primary = (incident.event_type or "").split(";")[0]
+    return _normalize_text(primary)
 
 
 def _score_incident(
@@ -122,12 +166,14 @@ def _score_incident(
 ) -> tuple[int, list[str]] | None:
     matched: set[str] = set()
     score = 0
+    has_text_match = False
 
     keyword_text = " ".join(
         _normalize_text(keyword) for keyword in (incident.component_keywords or [])
     )
     keyword_hits = _match_terms(keyword_text, term_patterns)
     if keyword_hits:
+        has_text_match = True
         score += min(len(keyword_hits) * 8, 24)
         matched.update(keyword_hits)
 
@@ -144,11 +190,13 @@ def _score_incident(
     narrative = _strip_device_name(narrative, incident.device_name or "")
     narrative_hits = _match_terms(narrative, term_patterns)
     if narrative_hits:
+        has_text_match = True
         score += min(len(narrative_hits) * 4, 12)
         matched.update(narrative_hits)
 
     hint_hits = _match_terms(narrative, hint_patterns) | _match_terms(keyword_text, hint_patterns)
     if hint_hits:
+        has_text_match = True
         score += min(len(hint_hits) * 6, 12)
         matched.update(hint_hits)
 
@@ -156,7 +204,9 @@ def _score_incident(
     if preferred_event_patterns and _match_terms(event_text, preferred_event_patterns):
         score += 6
 
-    if score <= 0:
+    # A preferred event type alone is not enough: the incident must also share
+    # at least one actual word with the component or the engineer's hints.
+    if score <= 0 or not has_text_match:
         return None
 
     return score, sorted(matched)
@@ -185,7 +235,7 @@ def _select_diverse(
     )
 
     selected: list[tuple[int, FailureIncident, list[str]]] = []
-    used_event_types: set[str] = set()
+    event_type_counts: Counter[str] = Counter()
     used_cluster_signatures: set[tuple[str, str, str]] = set()
     used_text_signatures: set[str] = set()
 
@@ -196,14 +246,14 @@ def _select_diverse(
         event_type = _event_type_key(incident)
         cluster_sig = _cluster_signature(incident)
         text_sig = _text_signature(incident)
-        if event_type in used_event_types:
+        if event_type_counts[event_type] >= MAX_PER_EVENT_TYPE:
             continue
         if cluster_sig in used_cluster_signatures:
             continue
         if text_sig and text_sig in used_text_signatures:
             continue
         selected.append(item)
-        used_event_types.add(event_type)
+        event_type_counts[event_type] += 1
         used_cluster_signatures.add(cluster_sig)
         if text_sig:
             used_text_signatures.add(text_sig)
@@ -211,13 +261,47 @@ def _select_diverse(
     return selected
 
 
+MENTION_EDGE = r"[A-Za-zÀ-ÿА-Яа-яЁё0-9]"
+
+
+def _strip_mention(text: str, value: str) -> str:
+    value = (value or "").strip()
+    if not value:
+        return text
+    pattern = rf"(?<!{MENTION_EDGE}){re.escape(value)}(?!{MENTION_EDGE})"
+    return re.sub(pattern, " ", text, flags=re.IGNORECASE)
+
+
 def _make_excerpt(incident: FailureIncident) -> str:
     text = f"{incident.device_problem}. {incident.description or ''}"
     text = re.sub(r"\d{6,}-\d{4,}-\d{5,}", "", text)
     text = re.sub(r"\(b\)\([^)]*\)", "", text)
     text = re.sub(r"\d{4}-\d{2}-\d{2}", "", text)
+
+    # The excerpt is shown to the model and the engineer, so brand, model,
+    # manufacturer and device names must not leak into it.
+    text = _strip_mention(text, incident.device_name or "")
+    text = _strip_mention(text, incident.manufacturer or "")
+
+    names = f"{incident.device_name or ''} {incident.manufacturer or ''}"
+    for token in re.findall(r"[A-Za-zÀ-ÿА-Яа-яЁё0-9&]+", names):
+        lean = token.strip("&")
+        if len(lean) < 3:
+            continue
+        if any(character.isdigit() for character in lean):
+            text = _strip_mention(text, lean)
+            continue
+        if lean.lower() in GENERIC_NAME_WORDS:
+            continue
+        if lean.isupper() or lean.istitle():
+            text = _strip_mention(text, lean)
+
+    text = re.sub(r"\s+([,.;:!?])", r"\1", text)
     text = " ".join(text.split())
-    return text[:240].strip()
+    excerpt = text[:240].strip(" .,;:-")
+    if excerpt:
+        return excerpt
+    return _normalize_text(incident.event_type or incident.device_problem or "")
 
 
 class IncidentSearchView(APIView):

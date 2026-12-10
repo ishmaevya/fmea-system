@@ -166,6 +166,42 @@ function effectRestatesMode(mode: string, effect: string): boolean {
   return hits / modeTokens.size >= 0.8;
 }
 
+function causeRestatesMode(mode: string, cause: string): boolean {
+  const normalizedMode = normalizeForComparison(mode);
+  const normalizedCause = normalizeForComparison(cause);
+
+  if (!normalizedMode || !normalizedCause) {
+    return false;
+  }
+
+  if (normalizedMode === normalizedCause) {
+    return true;
+  }
+
+  const modeTokens = tokenize(mode);
+  const causeTokens = tokenize(cause);
+
+  if (modeTokens.size === 0) {
+    return false;
+  }
+
+  // Only treat a cause as a restatement when it is almost the same length as
+  // the mode. A longer cause that explains the mechanism is valid even if it
+  // repeats the mode name.
+  if (causeTokens.size > modeTokens.size + 2) {
+    return false;
+  }
+
+  let hits = 0;
+  for (const token of modeTokens) {
+    if (causeTokens.has(token)) {
+      hits += 1;
+    }
+  }
+
+  return hits / modeTokens.size >= 0.85;
+}
+
 function hasRedundantEffect(suggestion: LlmSuggestion): boolean {
   if (effectRestatesMode(suggestion.failure_mode, suggestion.failure_effect)) {
     return true;
@@ -350,12 +386,10 @@ function normalizeSuggestion(
         "recommendation",
         "action",
       ]) || "Проверить риск и определить корректирующее действие",
-    source_reference:
-      firstString(value, [
-        "source_reference",
-        "sourceReference",
-        "source",
-      ]) || fallbackSourceReference,
+    // The model sometimes invents a source or copies the RAG report. The
+    // source is always the local model itself and must be verified by an
+    // engineer, so ignore whatever the model wrote.
+    source_reference: fallbackSourceReference || DEFAULT_SOURCE_REFERENCE,
   };
 }
 
@@ -467,6 +501,16 @@ export function parseLlmSuggestions(
         if (hasDanglingCause(value)) {
           console.warn(
             "[WebLLM] dropped suggestion with dangling cause",
+            value.failure_mode,
+          );
+          return false;
+        }
+        return true;
+      })
+      .filter((value) => {
+        if (causeRestatesMode(value.failure_mode, value.failure_cause)) {
+          console.warn(
+            "[WebLLM] dropped suggestion whose cause restates the mode",
             value.failure_mode,
           );
           return false;

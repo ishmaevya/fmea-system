@@ -4,6 +4,7 @@ import type {
   InitProgressReport,
   WebWorkerMLCEngine,
 } from "@mlc-ai/web-llm";
+import { filterSuggestionsForComponent } from "../llm/componentGuard";
 import { DEFAULT_LLM_MODEL_ID } from "../llm/model";
 import {
   parseLlmSuggestions,
@@ -264,7 +265,7 @@ export async function generateLlmSuggestions(
   try {
     response = await activeEngine.chat.completions.create({
       messages,
-      temperature: 0.3,
+      temperature: 0.25,
       top_p: 0.8,
       repetition_penalty: 1.05,
       max_tokens: 1800,
@@ -285,17 +286,18 @@ export async function generateLlmSuggestions(
 
   const rawResponse = response.choices[0]?.message.content ?? "";
   const activeModelId = engineMetadata?.model_id ?? modelId;
-  const parsed = parseLlmSuggestions(
-    rawResponse,
-    `Локальная модель WebLLM (${activeModelId})`,
+  const parsed = parseLlmSuggestions(rawResponse);
+  const suggestions = filterSuggestionsForComponent(
+    parsed.suggestions,
+    options.input,
   );
 
-  if (parsed.suggestions.length === 0) {
+  if (suggestions.length === 0) {
     throw new LlmParseError(rawResponse);
   }
 
   return {
-    suggestions: parsed.suggestions,
+    suggestions,
     raw_response: rawResponse,
     model_id: activeModelId,
     gpu_vendor: engineMetadata?.gpu_vendor ?? "unknown",

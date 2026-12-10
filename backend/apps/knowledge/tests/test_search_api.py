@@ -217,6 +217,68 @@ def test_search_translates_russian_hints(api_client, engineer, make_incident):
 
 
 @pytest.mark.django_db
+def test_search_allows_at_most_two_incidents_per_event_type(api_client, engineer, make_incident):
+    for index in range(3):
+        make_incident(
+            source_id=f"maude:alarm-{index}",
+            device_name=f"Alarm Humidifier {index}",
+            event_type="No Audible Alarm",
+            device_problem="No Audible Alarm",
+            description=f"Distinct report {index} about a missing audible alarm.",
+            component_keywords=["alarm"],
+            event_date=date(2026, 1, index + 1),
+        )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "PANEL", "limit": 5})
+
+    assert response.status_code == 200
+    results = response.json()["results"]
+    assert len(results) == 2
+    assert all(result["event_type"] == "No Audible Alarm" for result in results)
+
+
+@pytest.mark.django_db
+def test_search_rejects_preferred_event_without_text_match(api_client, engineer, make_incident):
+    make_incident(
+        source_id="maude:preferred-only",
+        event_type="Pumping Stopped",
+        device_problem="Pumping Stopped",
+        description="The device was returned for evaluation.",
+        component_keywords=["bracket"],
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "HEATER"})
+
+    assert response.status_code == 200
+    assert response.json()["count"] == 0
+
+
+@pytest.mark.django_db
+def test_search_excerpt_hides_device_and_manufacturer_names(api_client, engineer, make_incident):
+    make_incident(
+        source_id="maude:brand-leak",
+        device_name="Hudson RCI HUD42500",
+        manufacturer="Medline Industries, LP",
+        event_type="Overheating",
+        device_problem="Overheating",
+        description=("The HUD42500 heater melted and Hudson RCI reported the failure to Medline."),
+        component_keywords=["heater"],
+    )
+    api_client.force_authenticate(engineer)
+
+    response = api_client.get(SEARCH_URL, {"component_code": "HEATER"})
+
+    assert response.status_code == 200
+    excerpt = response.json()["results"][0]["rag_excerpt"].lower()
+    assert "hud42500" not in excerpt
+    assert "hudson" not in excerpt
+    assert "medline" not in excerpt
+    assert "heater" in excerpt
+
+
+@pytest.mark.django_db
 def test_search_ignores_device_name_only_matches(api_client, engineer, make_incident):
     make_incident(
         source_id="maude:device-only",

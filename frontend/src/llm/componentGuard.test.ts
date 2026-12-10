@@ -1,0 +1,103 @@
+import { describe, expect, it, vi } from "vitest";
+
+import { filterSuggestionsForComponent } from "./componentGuard";
+import type { LlmSuggestion } from "./parser";
+import type { LlmSuggestionInput } from "./prompt";
+
+function makeInput(overrides: Partial<LlmSuggestionInput> = {}): LlmSuggestionInput {
+  return {
+    product_code: "P-1",
+    product_name: "Увлажнитель",
+    component_code: "HEATER",
+    component_name: "Нагреватель",
+    component_type: "Электрический",
+    component_description: "",
+    ...overrides,
+  };
+}
+
+function makeSuggestion(
+  failureMode: string,
+  failureCause: string,
+): LlmSuggestion {
+  return {
+    failure_mode: failureMode,
+    failure_cause: failureCause,
+    failure_effect: "Возможен перегрев дыхательной смеси.",
+    severity: 7,
+    occurrence: 4,
+    detection: 5,
+    recommended_action: "Проверить и заменить компонент.",
+    source_reference: "Локальная модель WebLLM (проверить инженером)",
+  };
+}
+
+describe("filterSuggestionsForComponent", () => {
+  it("drops a sibling-component card that never mentions the selected component", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Засорение воздушного фильтра",
+        "Пыль и конденсат блокируют фильтр вентиляции.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "HEATER" }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("keeps a selected-component card that mentions a neighbouring part in the cause", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Перегрев нагревателя",
+        "Заклинивание термостата не размыкает цепь нагрева.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "HEATER" }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
+  it("keeps a circuit connector card", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Разъединение коннектора контура",
+        "Ослабление фиксации коннектора при перемещении пациента.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "CIRCUIT", component_name: "Дыхательный контур" }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
+  it("does not filter when the selected component is unknown", () => {
+    const suggestions = [
+      makeSuggestion("Отказ узла", "Неизвестная причина."),
+      makeSuggestion("Засорение фильтра", "Пыль блокирует фильтр."),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        component_code: "CUSTOM",
+        component_name: "Специальный узел",
+        component_type: "Прочее",
+      }),
+    );
+
+    expect(filtered).toHaveLength(2);
+  });
+});

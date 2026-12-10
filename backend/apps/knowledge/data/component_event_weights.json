@@ -2,62 +2,114 @@
   "HEATER": [
     "Temperature Problem",
     "Overheating",
+    "Overheating of Device",
+    "Excessive Heating",
+    "Insufficient Heating",
     "Leak/Splash",
     "Pumping Problem",
     "Pumping Stopped",
-    "Electrical Failure"
+    "Electrical Failure",
+    "Melted",
+    "Material Frayed"
   ],
   "THERMOSTAT": [
     "Temperature Problem",
     "Overheating",
+    "Overheating of Device",
+    "Excessive Heating",
+    "Insufficient Heating",
     "No Audible Alarm",
     "Electrical Failure"
   ],
   "SENSOR_TH": [
     "Temperature Problem",
     "Overheating",
+    "Overheating of Device",
+    "Excessive Heating",
+    "Insufficient Heating",
     "No Audible Alarm"
   ],
   "BU": [
     "Electrical Failure",
+    "Electrical /Electronic Property Problem",
     "No Audible Alarm",
+    "Defective Alarm",
+    "Device Alarm System",
+    "Improper Alarm",
+    "Unexpected Shutdown",
+    "Failure to Power Up",
     "Pumping Problem"
   ],
   "PANEL": [
     "No Audible Alarm",
-    "Electrical Failure"
+    "Defective Alarm",
+    "Device Alarm System",
+    "Improper Alarm",
+    "Electrical Failure",
+    "Unexpected Shutdown",
+    "Failure to Power Up"
   ],
   "CHAMBER": [
     "Leak/Splash",
     "Fluid/Blood Leak",
+    "Gas/Air Leak",
+    "Crack",
+    "Material Split, Cut or Torn",
+    "Material Puncture/Hole",
+    "Break",
+    "Fracture",
     "Chamber Seal Degradation",
-    "Inadequate Humidification"
+    "Inadequate Humidification",
+    "Detachment of Device or Device Component"
   ],
   "CHAMBER_BASE": [
     "Leak/Splash",
     "Fluid/Blood Leak",
-    "Chamber Seal Degradation"
+    "Gas/Air Leak",
+    "Crack",
+    "Material Split, Cut or Torn",
+    "Chamber Seal Degradation",
+    "Detachment of Device or Device Component"
   ],
   "AUTOFILL": [
     "Leak/Splash",
     "Fluid/Blood Leak",
-    "Obstruction of Flow"
+    "Obstruction of Flow",
+    "No/Restricted Flow",
+    "Partial Blockage"
   ],
   "POWER_CABLE": [
-    "Electrical Failure"
+    "Electrical Failure",
+    "Electrical /Electronic Property Problem",
+    "Melted",
+    "Material Frayed",
+    "Unexpected Shutdown",
+    "Failure to Power Up"
   ],
   "HEATER_ADAPTER": [
     "Electrical Failure",
-    "Circuit Failure"
+    "Electrical /Electronic Property Problem",
+    "Circuit Failure",
+    "Melted",
+    "Material Frayed"
   ],
   "CIRCUIT": [
     "Leak/Splash",
     "Gas/Air Leak",
+    "Fluid/Blood Leak",
     "Obstruction of Flow",
+    "No/Restricted Flow",
+    "Partial Blockage",
     "Disconnection",
     "Crack",
+    "Break",
+    "Fracture",
+    "Material Split, Cut or Torn",
+    "Material Puncture/Hole",
     "Detachment of Device or Device Component",
-    "Incomplete or Inadequate Connection"
+    "Incomplete or Inadequate Connection",
+    "Loose or Intermittent Connection",
+    "Misconnection"
   ],
   "HOUSING": [
     "Crack",
@@ -67,16 +119,25 @@
   ],
   "VENTS": [
     "Obstruction of Flow",
+    "No/Restricted Flow",
+    "Partial Blockage",
     "Overheating",
-    "Noise"
+    "Noise",
+    "Noise, Audible",
+    "Air Leak",
+    "Gas/Air Leak"
   ],
   "POWER_BTN": [
     "Electrical Failure",
-    "No Audible Alarm"
+    "No Audible Alarm",
+    "Failure to Power Up"
   ],
   "SENSOR_CONN": [
     "Incomplete or Inadequate Connection",
+    "Loose or Intermittent Connection",
+    "Misconnection",
     "Disconnection",
+    "Detachment of Device or Device Component",
     "Electrical Failure"
   ]
 }

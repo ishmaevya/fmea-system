@@ -92,3 +92,59 @@ def test_import_incidents_dry_run_does_not_write(tmp_path):
     )
 
     assert FailureIncident.objects.count() == 0
+
+
+@pytest.mark.django_db
+def test_import_incidents_prune_removes_stale_real_rows_only(tmp_path):
+    file_path = tmp_path / "incidents.json"
+    write_incidents(file_path)
+    FailureIncident.objects.create(
+        source_id="maude:stale-real",
+        device_name="Stale device",
+        event_type="Leak",
+        device_problem="Leak",
+        is_demo=False,
+    )
+    FailureIncident.objects.create(
+        source_id="demo:SUPP-STALE",
+        device_name="Stale demo",
+        event_type="Leak",
+        device_problem="Leak",
+        is_demo=True,
+    )
+
+    call_command(
+        "import_incidents",
+        "--file",
+        str(file_path),
+        "--prune",
+        stdout=StringIO(),
+    )
+
+    assert FailureIncident.objects.filter(source_id="maude:stale-real").exists() is False
+    assert FailureIncident.objects.filter(source_id="demo:SUPP-STALE", is_demo=True).exists()
+    assert FailureIncident.objects.filter(source_id="maude:9611451-2026-03092").exists()
+
+
+@pytest.mark.django_db
+def test_import_incidents_prune_dry_run_keeps_rows(tmp_path):
+    file_path = tmp_path / "incidents.json"
+    write_incidents(file_path)
+    FailureIncident.objects.create(
+        source_id="maude:stale-real",
+        device_name="Stale device",
+        event_type="Leak",
+        device_problem="Leak",
+        is_demo=False,
+    )
+
+    call_command(
+        "import_incidents",
+        "--file",
+        str(file_path),
+        "--prune",
+        "--dry-run",
+        stdout=StringIO(),
+    )
+
+    assert FailureIncident.objects.filter(source_id="maude:stale-real").exists()

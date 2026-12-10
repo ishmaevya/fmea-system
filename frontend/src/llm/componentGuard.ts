@@ -1,0 +1,142 @@
+import type { LlmSuggestion } from "./parser";
+import type { LlmSuggestionInput } from "./prompt";
+
+interface ComponentFamily {
+  code: string;
+  pattern: RegExp;
+}
+
+// The prompt already forbids sibling-component failures, but a small model
+// still occasionally returns a card for a neighbouring part (e.g. a filter
+// clog for a heater). Drop such cards when the selected component is clearly
+// identifiable and the card never mentions it.
+const COMPONENT_FAMILIES: ComponentFamily[] = [
+  {
+    code: "HEATER",
+    pattern: /(нагрев|нагреватель|heater|heating element|heater plate)/i,
+  },
+  {
+    code: "THERMOSTAT",
+    pattern: /(термостат|thermostat|термопредохранит|thermal cutoff)/i,
+  },
+  {
+    code: "SENSOR_TH",
+    pattern: /(датчик|сенсор|sensor|термометр|thermometer)/i,
+  },
+  {
+    code: "SENSOR_CONN",
+    pattern: /(разъем|разъём|коннектор|connector|контакт)/i,
+  },
+  {
+    code: "BU",
+    pattern:
+      /(блок управления|контроллер|плат[аы]|pcb|control board|control unit|электрон|динамик|speaker)/i,
+  },
+  {
+    code: "PANEL",
+    pattern: /(панел|дисплей|экран|кнопк|panel|display|button)/i,
+  },
+  {
+    code: "CHAMBER",
+    pattern: /(камер|увлажнительн|chamber|утечк|протечк|трещин)/i,
+  },
+  {
+    code: "AUTOFILL",
+    pattern: /(автозаполн|подач[аи] воды|autofill|water supply|перелив)/i,
+  },
+  {
+    code: "POWER_CABLE",
+    pattern: /(кабел|провод|изоляц|вилк|cable|wire|insulation|plug)/i,
+  },
+  {
+    code: "HEATER_ADAPTER",
+    pattern: /(адаптер|adapter|нагревательн(ый|ого) провод)/i,
+  },
+  {
+    code: "CIRCUIT",
+    pattern:
+      /(контур|трубк|шланг|дыхательн|circuit|tubing|hose|коннектор|разъем|разъём|соединен)/i,
+  },
+  {
+    code: "VENTS",
+    pattern: /(вентиляц|воздуховод|фильтр|vents|filter|airflow|засор)/i,
+  },
+  {
+    code: "BRACKET",
+    pattern: /(кронштейн|креплен|bracket|mount)/i,
+  },
+  {
+    code: "HOUSING",
+    pattern: /(корпус|housing|enclosure)/i,
+  },
+  {
+    code: "POWER_BTN",
+    pattern: /(кнопк[аи] питания|power button)/i,
+  },
+  {
+    code: "LIMIT_BTN",
+    pattern: /(концевой|limit button)/i,
+  },
+  {
+    code: "TEST_CONN",
+    pattern: /(тестовый разъем|test connector|service port)/i,
+  },
+];
+
+function findComponentFamily(input: LlmSuggestionInput): ComponentFamily | null {
+  const code = input.component_code?.trim().toUpperCase();
+
+  if (code) {
+    const byCode = COMPONENT_FAMILIES.find((family) => family.code === code);
+
+    if (byCode) {
+      return byCode;
+    }
+  }
+
+  const haystack = [
+    input.component_code,
+    input.component_name,
+    input.component_type,
+    input.component_description ?? "",
+  ].join(" ");
+
+  return (
+    COMPONENT_FAMILIES.find((family) => family.pattern.test(haystack)) ?? null
+  );
+}
+
+export function filterSuggestionsForComponent(
+  suggestions: LlmSuggestion[],
+  input: LlmSuggestionInput,
+): LlmSuggestion[] {
+  const selected = findComponentFamily(input);
+
+  if (!selected) {
+    return suggestions;
+  }
+
+  return suggestions.filter((suggestion) => {
+    const text = `${suggestion.failure_mode} ${suggestion.failure_cause}`;
+
+    if (selected.pattern.test(text)) {
+      return true;
+    }
+
+    const foreign = COMPONENT_FAMILIES.find(
+      (family) =>
+        family.code !== selected.code && family.pattern.test(text),
+    );
+
+    if (foreign) {
+      console.warn(
+        "[WebLLM] dropped sibling-component suggestion",
+        suggestion.failure_mode,
+        { selected: selected.code, foreign: foreign.code },
+      );
+      return false;
+    }
+
+    return true;
+  });
+}

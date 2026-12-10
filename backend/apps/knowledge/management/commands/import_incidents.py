@@ -12,6 +12,11 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("--file", type=str, default="")
         parser.add_argument("--dry-run", action="store_true")
+        parser.add_argument(
+            "--prune",
+            action="store_true",
+            help="Delete real incidents that are not present in the imported file. Demo rows are kept.",
+        )
 
     def handle(self, *args, **options):
         file_path = options.get("file") or str(
@@ -25,11 +30,13 @@ class Command(BaseCommand):
         incidents = payload.get("incidents", [])
         created = 0
         updated = 0
+        imported_source_ids = []
         for row in incidents:
             source_id = row["source_id"]
             if "SUPP-" in source_id and not row.get("is_demo", False):
                 self.stdout.write(self.style.WARNING(f"Skip non-demo SUPP id: {source_id}"))
                 continue
+            imported_source_ids.append(source_id)
             defaults = {
                 "device_name": row.get("device_name", ""),
                 "manufacturer": row.get("manufacturer", ""),
@@ -52,4 +59,18 @@ class Command(BaseCommand):
                 created += 1
             else:
                 updated += 1
-        self.stdout.write(self.style.SUCCESS(f"Imported. created={created}, updated={updated}"))
+
+        pruned = 0
+        if options.get("prune"):
+            stale = FailureIncident.objects.filter(is_demo=False).exclude(
+                source_id__in=imported_source_ids
+            )
+            pruned = stale.count()
+            if dry_run:
+                self.stdout.write(f"Would prune real incidents: {pruned}")
+            else:
+                stale.delete()
+
+        self.stdout.write(
+            self.style.SUCCESS(f"Imported. created={created}, updated={updated}, pruned={pruned}")
+        )
