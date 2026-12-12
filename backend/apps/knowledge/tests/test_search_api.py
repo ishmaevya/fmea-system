@@ -143,11 +143,11 @@ def test_search_prefers_diverse_component_relevant_event_types(api_client, engin
         **common,
     )
     make_incident(
-        source_id="maude:pump-1",
-        event_type="Pumping Stopped",
-        device_problem="Pumping Stopped",
-        description="Pump stopped during operation.",
-        component_keywords=["pump", "heater"],
+        source_id="maude:overheat-1",
+        event_type="Excessive Heating",
+        device_problem="Excessive Heating",
+        description="The heater stayed on and the unit overheated.",
+        component_keywords=["heater", "overheat"],
         event_date=date(2025, 1, 2),
         **common,
     )
@@ -170,7 +170,7 @@ def test_search_prefers_diverse_component_relevant_event_types(api_client, engin
 
     assert event_types.count("Temperature Problem") == 1
     assert "Leak/Splash" in event_types
-    assert "Pumping Stopped" in event_types
+    assert "Excessive Heating" in event_types
     assert "Microbial Contamination of Device" not in event_types
 
 
@@ -242,8 +242,8 @@ def test_search_allows_at_most_two_incidents_per_event_type(api_client, engineer
 def test_search_rejects_preferred_event_without_text_match(api_client, engineer, make_incident):
     make_incident(
         source_id="maude:preferred-only",
-        event_type="Pumping Stopped",
-        device_problem="Pumping Stopped",
+        event_type="Insufficient Heating",
+        device_problem="Insufficient Heating",
         description="The device was returned for evaluation.",
         component_keywords=["bracket"],
     )

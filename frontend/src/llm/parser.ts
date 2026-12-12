@@ -19,6 +19,63 @@ const INVISIBLE_CHARACTERS = /[\u200B-\u200D\uFEFF]/g;
 const FOREIGN_SCRIPT_CHARACTERS =
   /[\u3000\u3001-\u303F\u3040-\u30FF\u3100-\u312F\u31A0-\u31BF\u3400-\u4DBF\u4E00-\u9FFF\uAC00-\uD7AF\uF900-\uFAFF\uFF00-\uFF60\uFF66-\uFF9F]/g;
 
+// A 3B model occasionally drops an English word into a Russian sentence
+// ("Потенциальная overheating"). Replace the common ones with their Russian
+// equivalents and drop anything left in Latin script.
+const ENGLISH_WORD_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/\bshort\s+circuit\b/gi, "короткое замыкание"],
+  [/\bfailure\s+mode\b/gi, "вид отказа"],
+  [/\bcontrol\s+unit\b/gi, "блок управления"],
+  [/\bheating\s+element\b/gi, "нагревательный элемент"],
+  [/\bpower\s+supply\b/gi, "источник питания"],
+  [/\boverheat(?:ed|ing)?\b/gi, "перегрев"],
+  [/\bleak(?:age|ing)?\b/gi, "утечка"],
+  [/\bcrack(?:ed|ing)?\b/gi, "трещина"],
+  [/\balarm\b/gi, "сигнализация"],
+  [/\bfailure\b/gi, "отказ"],
+  [/\bfault\b/gi, "неисправность"],
+  [/\bsensor\b/gi, "датчик"],
+  [/\bheater\b/gi, "нагреватель"],
+  [/\bheating\b/gi, "нагрев"],
+  [/\bconnector\b/gi, "разъём"],
+  [/\bpower\b/gi, "питание"],
+  [/\btemperature\b/gi, "температура"],
+  [/\bdisplay\b/gi, "дисплей"],
+  [/\bbutton\b/gi, "кнопка"],
+  [/\bpump\b/gi, "насос"],
+  [/\bvalve\b/gi, "клапан"],
+  [/\bfan\b/gi, "вентилятор"],
+  [/\bfilter\b/gi, "фильтр"],
+  [/\bcircuit\b/gi, "контур"],
+  [/\btubing\b/gi, "трубка"],
+  [/\bchamber\b/gi, "камера"],
+  [/\bseal\b/gi, "уплотнение"],
+  [/\bflow\b/gi, "поток"],
+  [/\bpressure\b/gi, "давление"],
+  [/\bpatient\b/gi, "пациент"],
+  [/\bdevice\b/gi, "устройство"],
+  [/\berror\b/gi, "ошибка"],
+  [/\bwarning\b/gi, "предупреждение"],
+  [/\bcurrent\b/gi, "ток"],
+  [/\bvoltage\b/gi, "напряжение"],
+  [/\bwire\b/gi, "провод"],
+  [/\bcable\b/gi, "кабель"],
+  [/\bhousing\b/gi, "корпус"],
+  [/\bmotor\b/gi, "двигатель"],
+  [/\bswitch\b/gi, "переключатель"],
+  [/\bboard\b/gi, "плата"],
+  [/\bcontroller\b/gi, "контроллер"],
+];
+
+// Words the model has garbled during live runs. Keep this list short and
+// append only artifacts observed in real generations.
+const MODEL_ARTIFACT_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/отировка/gi, "отказ"],
+  [/сила реле/gi, "силовое реле"],
+  [/сигнальных сигналов/gi, "сигналов"],
+  [/сигнальный сигнал/gi, "сигнал"],
+];
+
 const FIELD_LABELS =
   "(?:вид\\s+отказа|название(?:\\s+отказа)?|причин[аы](?:\\s+отказа)?|последстви[ея]|воздействие|эффект|рекомендаци[яи]|действие|failure\\s*mode|cause|effect|recommendation|action)";
 const LEADING_FIELD_LABEL = new RegExp(
@@ -50,11 +107,46 @@ function cleanText(value: string): string {
     result = result.replace(LEADING_FIELD_LABEL, "").trim();
   }
 
+  for (const [pattern, replacement] of ENGLISH_WORD_REPLACEMENTS) {
+    result = result.replace(pattern, replacement);
+  }
+
+  for (const [pattern, replacement] of MODEL_ARTIFACT_REPLACEMENTS) {
+    result = result.replace(pattern, replacement);
+  }
+
+  result = result
+    .replace(/[A-Za-z]+/g, " ")
+    // Removing a Latin token can leave a stray hyphen ("дорожках -платы").
+    .replace(/\s+-+\s*/g, " ")
+    .replace(/потенциальная\s+перегрев/gi, "потенциальный перегрев")
+    .replace(/возможная\s+перегрев/gi, "возможный перегрев")
+    .replace(/вероятная\s+перегрев/gi, "вероятный перегрев")
+    .replace(/сигнализы/gi, "сигнализации")
+    .replace(/\s+/g, " ")
+    .replace(/\s+([,.;:!?])/g, "$1")
+    .trim();
+
   return result;
 }
 
 function hasPlaceholder(value: string): boolean {
   return /<[^>]+>/.test(value);
+}
+
+// A 3B model sometimes copies template text instead of analyzing the component
+// ("Пример вида отказа", "Проверить и заменить пример компонента"). "например"
+// and "примерно" are normal Russian words, so they are excluded on purpose.
+const TEMPLATE_TEXT =
+  /(^|[^\p{L}])пример(?!но)|заглушк|placeholder|template/iu;
+
+function hasTemplateText(suggestion: LlmSuggestion): boolean {
+  return [
+    suggestion.failure_mode,
+    suggestion.failure_cause,
+    suggestion.failure_effect,
+    suggestion.recommended_action,
+  ].some((value) => TEMPLATE_TEXT.test(value));
 }
 
 function hasUnresolvedPlaceholder(suggestion: LlmSuggestion): boolean {
@@ -64,6 +156,12 @@ function hasUnresolvedPlaceholder(suggestion: LlmSuggestion): boolean {
     suggestion.failure_effect,
     suggestion.recommended_action,
   ].some(hasPlaceholder);
+}
+
+function isPlaceholderSuggestion(suggestion: LlmSuggestion): boolean {
+  return (
+    hasUnresolvedPlaceholder(suggestion) || hasTemplateText(suggestion)
+  );
 }
 
 function normalizeForComparison(value: string): string {
@@ -185,10 +283,10 @@ function causeRestatesMode(mode: string, cause: string): boolean {
     return false;
   }
 
-  // Only treat a cause as a restatement when it is almost the same length as
-  // the mode. A longer cause that explains the mechanism is valid even if it
-  // repeats the mode name.
-  if (causeTokens.size > modeTokens.size + 2) {
+  // Drop only near-identical restatements. A cause may legitimately repeat the
+  // mode name as long as it also explains the mechanism ("Перегрев нагревателя
+  // из-за заклинивания термостата"); the previous margin hid valid cards.
+  if (causeTokens.size > modeTokens.size + 1) {
     return false;
   }
 
@@ -199,7 +297,7 @@ function causeRestatesMode(mode: string, cause: string): boolean {
     }
   }
 
-  return hits / modeTokens.size >= 0.85;
+  return hits / modeTokens.size >= 0.9;
 }
 
 function hasRedundantEffect(suggestion: LlmSuggestion): boolean {
@@ -495,8 +593,20 @@ export function parseLlmSuggestions(
 
     const normalizedSuggestions = suggestionArray
       .map((value) => normalizeSuggestion(value, fallbackSourceReference))
-      .filter((value): value is LlmSuggestion => value !== null)
-      .filter((value) => !hasUnresolvedPlaceholder(value))
+      .filter((value): value is LlmSuggestion => value !== null);
+
+    const withoutPlaceholders = normalizedSuggestions.filter((value) => {
+      if (isPlaceholderSuggestion(value)) {
+        console.warn(
+          "[WebLLM] dropped placeholder suggestion",
+          value.failure_mode,
+        );
+        return false;
+      }
+      return true;
+    });
+
+    const filteredSuggestions = withoutPlaceholders
       .filter((value) => {
         if (hasDanglingCause(value)) {
           console.warn(
@@ -528,7 +638,14 @@ export function parseLlmSuggestions(
         return true;
       });
 
-    const suggestions = dedupeSuggestions(normalizedSuggestions);
+    const suggestions = dedupeSuggestions(filteredSuggestions);
+
+    console.debug("[WebLLM] suggestion counts", {
+      normalized: normalizedSuggestions.length,
+      withoutPlaceholders: withoutPlaceholders.length,
+      filtered: filteredSuggestions.length,
+      deduped: suggestions.length,
+    });
 
     if (suggestions.length > 0) {
       return {

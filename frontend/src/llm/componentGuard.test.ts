@@ -83,6 +83,92 @@ describe("filterSuggestionsForComponent", () => {
     expect(filtered).toHaveLength(1);
   });
 
+  it("keeps a power-supply card for a control unit", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Деградация источника питания",
+        "Потеря надежности источника питания из-за короткого замыкания или утечки тока.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "BU", component_name: "Блок управления" }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
+  it("drops a temperature-sensor card for the heater", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Дрейф или отказ датчика температуры",
+        "Датчик температуры выходит из строя, что влияет на точность регулирования.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "HEATER" }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("drops a chamber leak card for a foreign component", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Разгерметизация камеры",
+        "Трещина в камере увлажнения приводит к утечке воды.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "HEATER" }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("keeps a control-unit card whose cause mentions ventilation", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Сбой прошивки или логики",
+        "Неполадная прошивка блока управления вызвана неправильной корректировкой температуры вентиляции.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "BU", component_name: "Блок управления" }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
+  it("drops a card whose failure mode names a foreign component", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Засорение фильтра вентиляции",
+        "Пыль блокирует фильтр, поток воздуха снижается.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({ component_code: "HEATER" }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it("does not filter when the selected component is unknown", () => {
     const suggestions = [
       makeSuggestion("Отказ узла", "Неизвестная причина."),

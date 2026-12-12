@@ -25,12 +25,12 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
   },
   {
     code: "SENSOR_CONN",
-    pattern: /(разъем|разъём|коннектор|connector|контакт)/i,
+    pattern: /(разъем|разъём|коннектор|connector)/i,
   },
   {
     code: "BU",
     pattern:
-      /(блок управления|контроллер|плат[аы]|pcb|control board|control unit|электрон|динамик|speaker)/i,
+      /(блок управления|контроллер|плат[аы]|pcb|control board|control unit|электрон|динамик|speaker|источник питания|блок питания|power supply|psu)/i,
   },
   {
     code: "PANEL",
@@ -38,7 +38,7 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
   },
   {
     code: "CHAMBER",
-    pattern: /(камер|увлажнительн|chamber|утечк|протечк|трещин)/i,
+    pattern: /(камер|увлажнительн|chamber)/i,
   },
   {
     code: "AUTOFILL",
@@ -123,9 +123,14 @@ export function filterSuggestionsForComponent(
       return true;
     }
 
+    // A cause may legitimately mention a neighbouring part as the mechanism
+    // (a firmware bug that misregulates ventilation is still a control-unit
+    // card). The foreign component must be the subject of the card, so check
+    // the failure mode only.
     const foreign = COMPONENT_FAMILIES.find(
       (family) =>
-        family.code !== selected.code && family.pattern.test(text),
+        family.code !== selected.code &&
+        family.pattern.test(suggestion.failure_mode),
     );
 
     if (foreign) {

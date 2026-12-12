@@ -6,8 +6,6 @@
     "Excessive Heating",
     "Insufficient Heating",
     "Leak/Splash",
-    "Pumping Problem",
-    "Pumping Stopped",
     "Electrical Failure",
     "Melted",
     "Material Frayed"
@@ -37,8 +35,7 @@
     "Device Alarm System",
     "Improper Alarm",
     "Unexpected Shutdown",
-    "Failure to Power Up",
-    "Pumping Problem"
+    "Failure to Power Up"
   ],
   "PANEL": [
     "No Audible Alarm",
