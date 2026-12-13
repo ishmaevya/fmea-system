@@ -180,7 +180,7 @@ Query-параметры: `component_code`, `component_name`, `component_type`, 
 - `prompt` необязателен и сохраняется в `LLMSuggestion.prompt` для трассируемости;
 - backend создаёт `LLMSuggestion(provider=webllm, status=applied)` + `FMEAItem(source=llm)` и пишет audit.
 
-Текущие providers: `stub` (`model_name=rule-based-demo-v1`, только API/демо — в UI не используется) и `webllm` (модель передаёт frontend, панель «Локальный ИИ»). Stub-ответ содержит `disclaimer`, что это демонстрационная заглушка.
+Текущие providers: `stub` (`model_name=rule-based-demo-v1`, только API/демо — в UI не используется) и `webllm` (модель передаёт frontend, панель «Ассистент анализа отказов»). Stub-ответ содержит `disclaimer`, что это демонстрационная заглушка.
 
 ## Отчёты
 

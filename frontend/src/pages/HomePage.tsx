@@ -19,7 +19,7 @@ const frontendFeatures = [
   { label: "Карточка изделия, изображения и список ревизий", done: true },
   { label: "FMEA-таблица и массовое редактирование", done: true },
   { label: "Граф зависимостей", done: true },
-  { label: "Вложения и локальный ИИ (WebLLM)", done: true },
+  { label: "Вложения и ассистент анализа отказов (WebLLM)", done: true },
   { label: "RAG-контекст FDA MAUDE и предложения с подтверждением", done: true },
   { label: "Отчёты и экспорт XLSX", done: true },
   { label: "Аудит для администратора", done: true },

@@ -19,7 +19,6 @@ import {
   LlmGenerationCancelledError,
   LlmLoadCancelledError,
   LlmParseError,
-  unloadLlm,
 } from "../services/llmService";
 import { checkWebGpuSupport, type WebGpuSupport } from "../utils/webgpu";
 import "./TestLLMPage.css";
@@ -230,15 +229,6 @@ export function TestLLMPage() {
     cancelLlmGeneration();
     setGenerating(false);
     setNotice("Генерация отменена.");
-  };
-
-  const handleUnload = async () => {
-    await unloadLlm();
-    setEngineLoaded(false);
-    setLoadedModelId(null);
-    setProgress(null);
-    setRuntimeInfo("");
-    setNotice("Локальный движок выгружен из памяти.");
   };
 
   return (
@@ -466,13 +456,6 @@ export function TestLLMPage() {
                   disabled={!generating}
                 >
                   Отменить генерацию
-                </Button>
-                <Button
-                  variant="outline-dark"
-                  onClick={() => void handleUnload()}
-                  disabled={loadingModel || generating || !engineLoaded}
-                >
-                  Выгрузить
                 </Button>
               </div>
 

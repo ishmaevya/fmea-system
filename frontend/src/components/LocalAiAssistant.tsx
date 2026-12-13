@@ -29,7 +29,6 @@ import {
   LlmGenerationCancelledError,
   LlmLoadCancelledError,
   LlmParseError,
-  unloadLlm,
 } from "../services/llmService";
 import { checkWebGpuSupport, type WebGpuSupport } from "../utils/webgpu";
 import "./LocalAiAssistant.css";
@@ -288,14 +287,6 @@ export function LocalAiAssistant({
     setNotice("Генерация отменена.");
   };
 
-  const handleUnload = async () => {
-    await unloadLlm();
-    setEngineLoaded(false);
-    setLoadedModelId(null);
-    setProgress(null);
-    setNotice("Локальный движок выгружен из памяти.");
-  };
-
   const handleReject = (suggestionId: string) => {
     setSuggestions((current) =>
       current.map((suggestion) =>
@@ -368,7 +359,12 @@ export function LocalAiAssistant({
     <Card className="table-panel local-ai-panel">
       <Card.Body>
         <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
-          <h2 className="home-section-title mb-0">Локальный ИИ (WebLLM)</h2>
+          <div>
+            <h2 className="home-section-title mb-0">Ассистент анализа отказов</h2>
+            <div className="small text-muted">
+              Локальная модель · RAG по инцидентам FDA MAUDE · данные не покидают машину
+            </div>
+          </div>
           <Badge bg={engineLoaded ? "success" : "secondary"}>
             {engineLoaded ? "Модель загружена" : "Модель не загружена"}
           </Badge>
@@ -443,9 +439,6 @@ export function LocalAiAssistant({
           </Button>
           <Button variant="outline-secondary" size="sm" onClick={handleCancelGeneration} disabled={!generating}>
             Отменить генерацию
-          </Button>
-          <Button variant="outline-dark" size="sm" onClick={() => void handleUnload()} disabled={loadingModel || generating || !engineLoaded || busySuggestionId !== null}>
-            Выгрузить
           </Button>
         </div>
 
