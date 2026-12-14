@@ -160,7 +160,7 @@ export function RevisionsPage() {
                     <th className="text-center">Пункты</th>
                     <th className="text-center">Связи</th>
                     <th>Создана</th>
-                    <th className="text-end">Действия</th>
+                    <th className="text-end" aria-label="Действия" />
                   </tr>
                 </thead>
                 <tbody>
