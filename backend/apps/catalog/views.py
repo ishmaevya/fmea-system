@@ -40,7 +40,7 @@ class PaginatedActionMixin:
 )
 class ProductViewSet(PaginatedActionMixin, viewsets.ModelViewSet):
     queryset = MedicalProduct.objects.select_related("created_by").prefetch_related(
-        "variants", "components", "revisions"
+        "variants", "components", "revisions", "attachments"
     )
     serializer_class = ProductSerializer
     filterset_fields = ("status",)

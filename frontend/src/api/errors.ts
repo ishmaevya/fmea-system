@@ -6,17 +6,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function extractMessage(value: unknown): string | null {
   if (typeof value === "string") {
-    return value;
+    const message = value.trim();
+    return message || null;
   }
   if (Array.isArray(value) && typeof value[0] === "string") {
-    return value[0];
+    const message = value[0].trim();
+    return message || null;
+  }
+  if (isRecord(value)) {
+    for (const key of ["message", "detail", "error"]) {
+      const nested = value[key];
+      if (typeof nested === "string" && nested.trim()) {
+        return nested.trim();
+      }
+    }
   }
   return null;
 }
 
 export function getErrorMessage(error: unknown): string {
   if (!(error instanceof AxiosError)) {
-    return error instanceof Error ? error.message : "Неизвестная ошибка";
+    // WebLLM rejects with a plain string (err.toString() from the worker),
+    // so accept strings and message-like objects in addition to Error.
+    return extractMessage(error) ?? "Неизвестная ошибка";
   }
 
   const data: unknown = error.response?.data;

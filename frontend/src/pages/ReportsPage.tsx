@@ -121,16 +121,16 @@ export function ReportsPage() {
             <span className="text-secondary small">Всего: {data.count}</span>
             <div className="d-flex gap-2">
               <Button
+                variant="outline-secondary"
                 size="sm"
-                className="fmea-button"
                 disabled={!data.previous || loading}
                 onClick={() => setPage((current) => Math.max(1, current - 1))}
               >
                 Назад
               </Button>
               <Button
+                variant="outline-secondary"
                 size="sm"
-                className="fmea-button"
                 disabled={!data.next || loading}
                 onClick={() => setPage((current) => current + 1)}
               >

@@ -11,6 +11,7 @@ class ProductSerializer(serializers.ModelSerializer):
     variants_count = serializers.IntegerField(source="variants.count", read_only=True)
     components_count = serializers.IntegerField(source="components.count", read_only=True)
     revisions_count = serializers.IntegerField(source="revisions.count", read_only=True)
+    primary_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = MedicalProduct
@@ -27,10 +28,23 @@ class ProductSerializer(serializers.ModelSerializer):
             "variants_count",
             "components_count",
             "revisions_count",
+            "primary_image_url",
             "created_at",
             "updated_at",
         )
         read_only_fields = ("id", "created_by", "created_at", "updated_at")
+
+    def get_primary_image_url(self, obj) -> str | None:
+        from apps.fmea.attachments import get_download_url
+
+        for attachment in obj.attachments.all():
+            if not attachment.content_type.startswith("image/"):
+                continue
+            try:
+                return get_download_url(attachment.file)
+            except Exception:
+                return None
+        return None
 
     def update(self, instance, validated_data):
         new_status = validated_data.get("status", instance.status)

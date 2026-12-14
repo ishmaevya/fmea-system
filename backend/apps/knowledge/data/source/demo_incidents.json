@@ -1,0 +1,164 @@
+{
+ "incidents": [
+  {
+   "source_id": "demo:SUPP-001",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Overheating",
+   "device_problem": "Overheating",
+   "description": "Temperature sensor drift caused overheating to 45°C without triggering high-temperature alarm. Patient experienced airway dryness and mucosal irritation.",
+   "patient_effect": "Thermal irritation of patient airway mucosa",
+   "event_date": "2023-08-10",
+   "component_keywords": [
+    "temperature sensor",
+    "alarm",
+    "heater",
+    "control unit"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-002",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Inadequate Humidification",
+   "device_problem": "Inadequate Humidification",
+   "description": "Humidification chamber failed to maintain adequate moisture levels, delivered dry gas to patient. Patient developed nasal mucosal drying and minor epistaxis.",
+   "patient_effect": "Nasal mucosal drying and minor epistaxis",
+   "event_date": "2023-02-14",
+   "component_keywords": [
+    "humidification chamber",
+    "heater",
+    "temperature control",
+    "water"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-003",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Circuit Failure",
+   "device_problem": "Circuit Failure",
+   "description": "Heated wire circuit broke at connection point, humidifier continued operation without heating, delivered unheated gas. Patient experienced hypothermia during prolonged ventilation.",
+   "patient_effect": "Patient hypothermia during prolonged ventilation",
+   "event_date": "2022-09-05",
+   "component_keywords": [
+    "heater wire",
+    "breathing circuit",
+    "connector",
+    "heater"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-004",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Condensation",
+   "device_problem": "Condensation",
+   "description": "Excessive condensation accumulated in breathing circuit due to temperature differential, water pooled in patient circuit. Patient aspiration risk, ventilator alarm triggered.",
+   "patient_effect": "Patient aspiration risk, ventilator alarm triggered",
+   "event_date": "2023-06-22",
+   "component_keywords": [
+    "breathing circuit",
+    "temperature control",
+    "condensation",
+    "water"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-005",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Electrical Failure",
+   "device_problem": "Electrical Failure",
+   "description": "Internal short circuit in heater plate caused device shutdown, humidification stopped during therapy. Therapy interruption, patient experienced airway dryness.",
+   "patient_effect": "Therapy interruption, patient airway dryness",
+   "event_date": "2023-01-18",
+   "component_keywords": [
+    "heater plate",
+    "electrical circuit",
+    "control unit"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-006",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Chamber Seal Degradation",
+   "device_problem": "Chamber Seal Degradation",
+   "description": "Humidification chamber seal degraded after extended use, water leaked from chamber base onto heater plate. Device malfunction, therapy interruption.",
+   "patient_effect": "Device malfunction, therapy interruption",
+   "event_date": "2023-07-03",
+   "component_keywords": [
+    "humidification chamber",
+    "seal",
+    "degradation",
+    "heater plate"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-007",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Water Level Sensor Failure",
+   "device_problem": "Water Level Sensor Failure",
+   "description": "Water level sensor failed to detect low water condition, device continued operation with empty chamber. Device overheated, thermal damage to internal components.",
+   "patient_effect": "Device overheated, thermal damage to internal components",
+   "event_date": "2023-01-25",
+   "component_keywords": [
+    "water level sensor",
+    "humidification chamber",
+    "alarm",
+    "heater"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-008",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "Heater Element Burnout",
+   "device_problem": "Heater Element Burnout",
+   "description": "Heater element burned out after extended use, humidifier stopped heating water. Therapy continued without humidification, patient airway dryness.",
+   "patient_effect": "Therapy continued without humidification, patient airway dryness",
+   "event_date": "2022-08-22",
+   "component_keywords": [
+    "heater element",
+    "heater plate",
+    "control unit"
+   ],
+   "source_url": "",
+   "is_demo": true
+  },
+  {
+   "source_id": "demo:SUPP-009",
+   "device_name": "Heated Humidifier (typical)",
+   "manufacturer": "Various manufacturers",
+   "event_type": "User Interface Lockup",
+   "device_problem": "User Interface Lockup",
+   "description": "Touch screen interface froze, operators unable to adjust settings or acknowledge alarms. Device continued at last settings, unable to respond to changing patient needs.",
+   "patient_effect": "Device continued at last settings, unable to respond to changing patient needs",
+   "event_date": "2022-09-14",
+   "component_keywords": [
+    "user interface",
+    "touch screen",
+    "control unit",
+    "alarm"
+   ],
+   "source_url": "",
+   "is_demo": true
+  }
+ ]
+}

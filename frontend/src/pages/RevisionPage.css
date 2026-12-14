@@ -30,6 +30,18 @@
   border-width: 1px;
 }
 
+.fmea-table input[type="number"] {
+  text-align: center;
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+.fmea-table input[type="number"]::-webkit-outer-spin-button,
+.fmea-table input[type="number"]::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
 .revision-page .alert {
   border-radius: 8px;
 }

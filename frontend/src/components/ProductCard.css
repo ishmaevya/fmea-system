@@ -20,6 +20,19 @@
   letter-spacing: 0.03em;
 }
 
+.product-card-image {
+  height: 170px;
+  background-color: #ffffff;
+  overflow: hidden;
+}
+
+.product-card-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
 .product-card-body {
   padding: 1.5rem;
   text-align: center;

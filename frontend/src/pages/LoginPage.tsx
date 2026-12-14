@@ -51,9 +51,6 @@ export function LoginPage() {
           <Card className="login-card">
             <Card.Body>
               <h1 className="login-title">Вход в FMEA System</h1>
-              <p className="login-subtitle">
-                Введите email и пароль для доступа к workspace.
-              </p>
 
               {error && <Alert variant="danger">{error}</Alert>}
 

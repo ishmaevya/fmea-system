@@ -16,6 +16,15 @@ export function ProductCard({ product, onArchive }: ProductCardProps) {
         <span className="product-card-code">{product.code}</span>
         <ProductStatusBadge status={product.status} />
       </div>
+      {product.primary_image_url && (
+        <div className="product-card-image">
+          <img
+            src={product.primary_image_url}
+            alt={product.name}
+            loading="lazy"
+          />
+        </div>
+      )}
       <Card.Body className="product-card-body">
         <Card.Title className="product-card-title">{product.name}</Card.Title>
         <div className="product-card-stats">

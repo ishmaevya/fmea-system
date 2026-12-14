@@ -27,7 +27,6 @@ import {
   calculateActionPriority,
   calculateRpn,
   formatDate,
-  itemStatusLabels,
 } from "../utils/format";
 import "./RevisionPage.css";
 
@@ -59,7 +58,7 @@ function toEditableItem(item: FMEAItem): EditableItem {
     recommended_action: item.recommended_action,
     due_date: item.due_date ?? "",
     status: item.status,
-    sourceLabel: item.source_display,
+    sourceLabel: item.source === "llm" ? item.source_display : undefined,
   };
 }
 
@@ -277,7 +276,7 @@ export function RevisionPage() {
             </Link>
             <Link
               to={`/revisions/${revision.id}/report`}
-              className="fmea-button fmea-button-blue"
+              className="fmea-button"
             >
               Отчёт
             </Link>
@@ -375,19 +374,15 @@ export function RevisionPage() {
       <Card className="detail-card mb-4">
         <Card.Body className="detail-info">
           <Row className="g-3">
-            <Col xs={12} md={4}>
+            <Col xs={12} md={6}>
               <div className="text-secondary small">Изделие</div>
               <div>
                 {revision.product_code} — {revision.product_name}
               </div>
             </Col>
-            <Col xs={12} md={4}>
+            <Col xs={12} md={6}>
               <div className="text-secondary small">Исполнение</div>
               <div>{revision.variant_code ?? "Без исполнения"}</div>
-            </Col>
-            <Col xs={12} md={4}>
-              <div className="text-secondary small">Основана на</div>
-              <div>{revision.based_on ? `Ревизия ${revision.based_on}` : "—"}</div>
             </Col>
             <Col xs={12}>
               <div className="text-secondary small">Причина изменения</div>
@@ -459,20 +454,18 @@ export function RevisionPage() {
                   <th style={{ minWidth: "160px" }}>Отказ</th>
                   <th style={{ minWidth: "150px" }}>Причина</th>
                   <th style={{ minWidth: "150px" }}>Последствие</th>
-                  <th style={{ width: "70px" }}>S</th>
-                  <th style={{ width: "70px" }}>O</th>
-                  <th style={{ width: "70px" }}>D</th>
+                  <th style={{ width: "70px", minWidth: "70px" }}>S</th>
+                  <th style={{ width: "70px", minWidth: "70px" }}>O</th>
+                  <th style={{ width: "70px", minWidth: "70px" }}>D</th>
                   <th style={{ width: "90px" }}>RPN</th>
                   <th style={{ minWidth: "160px" }}>Рекомендация</th>
-                  <th style={{ width: "140px" }}>Срок</th>
-                  <th style={{ width: "130px" }}>Статус</th>
                   <th style={{ width: "60px" }} />
                 </tr>
               </thead>
               <tbody>
                 {items.length === 0 && (
                   <tr>
-                    <td colSpan={12} className="text-center text-secondary py-4">
+                    <td colSpan={10} className="text-center text-secondary py-4">
                       Пункты FMEA не добавлены
                     </td>
                   </tr>
@@ -586,37 +579,6 @@ export function RevisionPage() {
                             })
                           }
                         />
-                      </td>
-                      <td>
-                        <Form.Control
-                          size="sm"
-                          type="date"
-                          value={item.due_date}
-                          disabled={!canEdit}
-                          onChange={(event) =>
-                            updateItem(index, { due_date: event.target.value })
-                          }
-                        />
-                      </td>
-                      <td>
-                        <Form.Select
-                          size="sm"
-                          value={item.status}
-                          disabled={!canEdit}
-                          onChange={(event) =>
-                            updateItem(index, {
-                              status: event.target.value as ItemStatus,
-                            })
-                          }
-                        >
-                          {(Object.keys(itemStatusLabels) as ItemStatus[]).map(
-                            (status) => (
-                              <option key={status} value={status}>
-                                {itemStatusLabels[status]}
-                              </option>
-                            ),
-                          )}
-                        </Form.Select>
                       </td>
                       <td className="text-end">
                         <Button

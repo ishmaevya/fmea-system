@@ -1,4 +1,7 @@
+from pathlib import Path
+
 from django.contrib.auth import get_user_model
+from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management.base import BaseCommand
 from django.db import transaction
 
@@ -9,7 +12,9 @@ from apps.catalog.models import (
     ProductStatus,
     ProductVariant,
 )
+from apps.fmea.attachments import save_attachment
 from apps.fmea.models import (
+    Attachment,
     DependencyType,
     FMEAItem,
     FMEARevision,
@@ -21,11 +26,27 @@ from apps.fmea.models import (
 
 User = get_user_model()
 
+SEED_ASSETS_DIR = Path(__file__).resolve().parents[2] / "seed_assets"
+
 
 class Command(BaseCommand):
     help = (
         "Наполняет базу демо-данными по увлажнителю дыхательных смесей (анонимизированный вариант)"
     )
+
+    def ensure_seed_image(self, *, product: MedicalProduct, filename: str, user) -> None:
+        source = SEED_ASSETS_DIR / filename
+        if not source.exists():
+            self.stdout.write(self.style.WARNING(f"Seed-изображение не найдено: {filename}"))
+            return
+        if Attachment.objects.filter(product=product, original_name=filename).exists():
+            return
+
+        upload = SimpleUploadedFile(filename, source.read_bytes(), content_type="image/jpeg")
+        save_attachment(file=upload, user=user, product=product)
+        self.stdout.write(
+            self.style.SUCCESS(f"Изображение добавлено: {product.code} -> {filename}")
+        )
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -77,6 +98,25 @@ class Command(BaseCommand):
             product.tu_code = ""
             product.description = "Демонстрационный пример изделия для отработки методики FMEA."
             product.save()
+
+        pump_product, pump_created = MedicalProduct.objects.get_or_create(
+            code="DEMO-PUMP-001",
+            defaults={
+                "name": "Инфузионный насос",
+                "manufacturer": "",
+                "tu_code": "",
+                "description": "Демонстрационный пример изделия для отображения карточки.",
+                "status": ProductStatus.ACTIVE,
+                "created_by": user,
+            },
+        )
+        if pump_created:
+            self.stdout.write(self.style.SUCCESS(f"Создано изделие: {pump_product.code}"))
+        else:
+            self.stdout.write(f"Изделие уже существует: {pump_product.code}")
+
+        self.ensure_seed_image(product=product, filename="HUM-001.jpg", user=user)
+        self.ensure_seed_image(product=pump_product, filename="DEMO-PUMP-001.jpg", user=user)
 
         variant_std, _ = ProductVariant.objects.get_or_create(
             product=product,
@@ -484,6 +524,13 @@ class Command(BaseCommand):
         self.stdout.write(self.style.SUCCESS(f"Связей рисков: {deps_created}"))
 
         self.stdout.write(self.style.SUCCESS("Seed выполнен (анонимизированный)."))
+        try:
+            from django.core.management import call_command
+
+            call_command("import_incidents")
+            self.stdout.write(self.style.SUCCESS("Инциденты импортированы (knowledge)."))
+        except Exception as e:
+            self.stdout.write(self.style.WARNING(f"Импорт инцидентов пропущен: {e}"))
         self.stdout.write("Пользователи: engineer@example.com / quality@example.com / Pass12345!")
         self.stdout.write(
             f"Изделие: {product.code} — {product.name}, ревизия: {revision.version}, пунктов: {FMEAItem.objects.filter(revision=revision).count()}"

@@ -4,6 +4,7 @@ import type {
   InitProgressReport,
   WebWorkerMLCEngine,
 } from "@mlc-ai/web-llm";
+import { filterSuggestionsForComponent } from "../llm/componentGuard";
 import { DEFAULT_LLM_MODEL_ID } from "../llm/model";
 import {
   parseLlmSuggestions,
@@ -32,6 +33,32 @@ interface EngineMetadata {
   model_id: string;
   gpu_vendor: string;
   max_storage_buffer_binding_size: number;
+}
+
+/**
+ * The WebLLM worker serializes every failure with `err.toString()` and the
+ * client rejects the promise with that plain string. Without normalization the
+ * real message never reaches the UI (and shows as "Неизвестная ошибка").
+ */
+function toError(value: unknown): Error {
+  if (value instanceof Error) {
+    return value;
+  }
+
+  if (typeof value === "string" && value.trim()) {
+    return new Error(value.trim());
+  }
+
+  try {
+    const serialized = JSON.stringify(value);
+    if (serialized && serialized !== "{}" && serialized !== "null") {
+      return new Error(serialized);
+    }
+  } catch {
+    // Ignore circular structures and fall back to String(value).
+  }
+
+  return new Error(String(value));
 }
 
 export class LlmLoadCancelledError extends Error {
@@ -217,7 +244,8 @@ export async function initLlm(
       await resetEngine();
     }
 
-    throw error;
+    console.error("[WebLLM] model load failed", error);
+    throw toError(error);
   }
 }
 
@@ -237,8 +265,9 @@ export async function generateLlmSuggestions(
   try {
     response = await activeEngine.chat.completions.create({
       messages,
-      temperature: 0.5,
-      top_p: 0.9,
+      temperature: 0.25,
+      top_p: 0.8,
+      repetition_penalty: 1.05,
       max_tokens: 1800,
       stream: false,
     });
@@ -247,7 +276,8 @@ export async function generateLlmSuggestions(
       throw new LlmGenerationCancelledError();
     }
 
-    throw error;
+    console.error("[WebLLM] generation failed", error);
+    throw toError(error);
   }
 
   if (currentGenerationToken !== generationToken) {
@@ -256,17 +286,18 @@ export async function generateLlmSuggestions(
 
   const rawResponse = response.choices[0]?.message.content ?? "";
   const activeModelId = engineMetadata?.model_id ?? modelId;
-  const parsed = parseLlmSuggestions(
-    rawResponse,
-    `Локальная модель WebLLM (${activeModelId})`,
+  const parsed = parseLlmSuggestions(rawResponse);
+  const suggestions = filterSuggestionsForComponent(
+    parsed.suggestions,
+    options.input,
   );
 
-  if (parsed.suggestions.length === 0) {
+  if (suggestions.length === 0) {
     throw new LlmParseError(rawResponse);
   }
 
   return {
-    suggestions: parsed.suggestions,
+    suggestions,
     raw_response: rawResponse,
     model_id: activeModelId,
     gpu_vendor: engineMetadata?.gpu_vendor ?? "unknown",
