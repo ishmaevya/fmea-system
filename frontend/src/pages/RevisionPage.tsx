@@ -359,12 +359,12 @@ export function RevisionPage() {
                 onClick={() =>
                   void runWorkflow(
                     () => cloneRevision(revision.id),
-                    "Ревизия клонирована",
+                    "Ревизия скопирована",
                     (updated) => navigate(`/revisions/${updated.id}`),
                   )
                 }
               >
-                Клонировать
+                Создать копию
               </Button>
             </RoleGate>
           </div>
