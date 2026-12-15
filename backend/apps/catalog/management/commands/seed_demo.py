@@ -505,8 +505,8 @@ class Command(BaseCommand):
             (
                 items_by_mode.get("Отказ термостата защиты"),
                 items_by_mode.get("Повреждение изоляции сетевого кабеля"),
-                DependencyType.MITIGATES,
-                "Тепловая защита снижает риск",
+                DependencyType.CAUSES,
+                "Тепловой пробой изоляции кабеля при перегреве из-за отказа термозащиты",
             ),
         ]
         deps_created = 0
