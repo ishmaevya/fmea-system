@@ -317,7 +317,24 @@ export function RevisionGraphPage() {
                   Добавьте пункты FMEA в ревизии, чтобы построить граф.
                 </Alert>
               ) : (
-                <RiskGraph graph={graph} />
+                <>
+                  <RiskGraph graph={graph} />
+                  <div className="risk-graph-legend mt-3" aria-label="Легенда графа">
+                    <div className="risk-graph-legend-group">
+                      <span className="risk-graph-legend-title">Приоритет (RPN):</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-low" />Низкий &lt; 51</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-medium" />Средний 51–125</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-high" />Высокий 126–249</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-critical" />Критический ≥ 250</span>
+                    </div>
+                    <div className="risk-graph-legend-group">
+                      <span className="risk-graph-legend-title">Связь:</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-causes" />Вызывает</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-affects" />Влияет</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-mitigates" />Снижает риск</span>
+                    </div>
+                  </div>
+                </>
               )}
             </Card.Body>
           </Card>
