@@ -6,7 +6,7 @@ export function HomePage() {
   return (
     <div className="home-page">
       <Container className="text-center">
-        <h1 className="home-title">FMEA System</h1>
+        <h1 className="home-title">Система анализа отказов медизделий</h1>
         <p className="home-subtitle">
           Анализ видов и последствий отказов медицинских изделий
         </p>

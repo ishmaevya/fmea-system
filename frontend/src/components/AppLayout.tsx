@@ -52,7 +52,7 @@ export function AppLayout() {
             <Link to="/" className="home-icon" title="На главную">
               <span className="home-symbol">⌂</span>
             </Link>
-            <span className="navbar-title">FMEA System</span>
+            <span className="navbar-title">Система анализа отказов медизделий</span>
             <Navbar.Collapse id="main-nav" className="navbar-collapse">
               <Nav className="main-nav-links">
                 <Nav.Link as={Link} to="/products">
