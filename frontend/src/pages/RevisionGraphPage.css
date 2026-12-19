@@ -44,3 +44,64 @@
   color: var(--fmea-muted);
   font-size: 0.85rem;
 }
+
+.risk-graph-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  font-size: 0.85rem;
+  color: var(--fmea-text);
+}
+
+.risk-graph-legend-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+}
+
+.risk-graph-legend-title {
+  font-weight: 600;
+  color: var(--fmea-navy);
+}
+
+.risk-graph-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.legend-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  border: 2px solid var(--fmea-navy);
+  background: #fff;
+  display: inline-block;
+}
+
+.legend-priority-low { border-color: var(--fmea-navy); }
+.legend-priority-medium { border-color: var(--fmea-blue); }
+.legend-priority-high { border-color: #f59e0b; }
+.legend-priority-critical { border-color: var(--fmea-danger); }
+
+.legend-line {
+  width: 22px;
+  height: 0;
+  border-top: 2px solid var(--fmea-blue);
+  display: inline-block;
+  position: relative;
+}
+
+.legend-line::after {
+  content: "";
+  position: absolute;
+  right: -2px;
+  top: -5px;
+  border: 4px solid transparent;
+  border-left-color: currentColor;
+}
+
+.legend-edge-causes { border-color: var(--fmea-blue); color: var(--fmea-blue); }
+.legend-edge-affects { border-color: #0ea5e9; color: #0ea5e9; }
+.legend-edge-mitigates { border-color: #64748b; border-top-style: dashed; color: #64748b; }

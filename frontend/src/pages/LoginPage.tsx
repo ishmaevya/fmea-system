@@ -50,7 +50,7 @@ export function LoginPage() {
         <Col xs={12} md={8} lg={5}>
           <Card className="login-card">
             <Card.Body>
-              <h1 className="login-title">Вход в FMEA System</h1>
+              <h1 className="login-title">Вход в систему анализа отказов медизделий</h1>
 
               {error && <Alert variant="danger">{error}</Alert>}
 

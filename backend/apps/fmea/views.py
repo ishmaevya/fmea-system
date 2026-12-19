@@ -657,6 +657,6 @@ class AuditLogViewSet(
     serializer_class = AuditLogSerializer
     filterset_class = AuditLogFilter
     search_fields = ("action", "entity_type", "entity_id")
-    ordering_fields = ("created_at", "action", "entity_type")
-    ordering = ("-created_at",)
+    ordering_fields = ("created_at", "action", "entity_type", "id")
+    ordering = ("-created_at", "-id")
     permission_classes = (IsAdminRole,)
