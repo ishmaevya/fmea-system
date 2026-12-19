@@ -374,7 +374,7 @@ class AuditLog(models.Model):
     class Meta:
         verbose_name = "Журнал аудита"
         verbose_name_plural = "Журнал аудита"
-        ordering = ("-created_at",)
+        ordering = ("-created_at", "-id")
 
     def __str__(self):
         return (
