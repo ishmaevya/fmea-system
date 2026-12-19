@@ -99,24 +99,8 @@ class Command(BaseCommand):
             product.description = "Демонстрационный пример изделия для отработки методики FMEA."
             product.save()
 
-        pump_product, pump_created = MedicalProduct.objects.get_or_create(
-            code="DEMO-PUMP-001",
-            defaults={
-                "name": "Инфузионный насос",
-                "manufacturer": "",
-                "tu_code": "",
-                "description": "Демонстрационный пример изделия для отображения карточки.",
-                "status": ProductStatus.ACTIVE,
-                "created_by": user,
-            },
-        )
-        if pump_created:
-            self.stdout.write(self.style.SUCCESS(f"Создано изделие: {pump_product.code}"))
-        else:
-            self.stdout.write(f"Изделие уже существует: {pump_product.code}")
 
         self.ensure_seed_image(product=product, filename="HUM-001.jpg", user=user)
-        self.ensure_seed_image(product=pump_product, filename="DEMO-PUMP-001.jpg", user=user)
 
         variant_std, _ = ProductVariant.objects.get_or_create(
             product=product,
