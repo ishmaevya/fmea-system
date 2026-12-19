@@ -53,7 +53,7 @@ export function RevisionGraphPage() {
 
   const reload = useCallback(async () => {
     if (!Number.isFinite(revisionId)) {
-      setError("Некорректный идентификатор ревизии");
+      setError("Некорректный идентификатор версии");
       setLoading(false);
       return;
     }
@@ -153,15 +153,15 @@ export function RevisionGraphPage() {
       <Breadcrumbs
         items={[
           { label: "Главная", path: "/" },
-          { label: "Ревизии", path: "/revisions" },
-          { label: `Ревизия ${revision.version}`, path: `/revisions/${revision.id}` },
+          { label: "Версии", path: "/revisions" },
+          { label: `Версия ${revision.version}`, path: `/revisions/${revision.id}` },
           { label: "Граф связей" },
         ]}
       />
 
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
-          <h1 className="page-title">Граф связей ревизии {revision.version}</h1>
+          <h1 className="page-title">Граф связей версии {revision.version}</h1>
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <RevisionStatusBadge status={revision.status} />
             <span className="page-subtitle">
@@ -171,7 +171,7 @@ export function RevisionGraphPage() {
           </div>
         </div>
         <Link to={`/revisions/${revision.id}`} className="fmea-button">
-          К ревизии
+          К версии
         </Link>
       </div>
 
@@ -314,7 +314,7 @@ export function RevisionGraphPage() {
               </div>
               {graph.nodes.length === 0 ? (
                 <Alert variant="light" className="m-0">
-                  Добавьте пункты FMEA в ревизии, чтобы построить граф.
+                  Добавьте пункты FMEA в версии, чтобы построить граф.
                 </Alert>
               ) : (
                 <>

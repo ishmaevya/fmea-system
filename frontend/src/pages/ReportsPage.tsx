@@ -61,13 +61,13 @@ export function ReportsPage() {
     <div className="reports-page">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1 className="page-title">Отчёты по ревизиям</h1>
+          <h1 className="page-title">Отчёты по версиям</h1>
           <p className="page-subtitle">
             Сводки, топ рисков и экспорт в XLSX
           </p>
         </div>
         <Link to="/revisions" className="fmea-button">
-          К ревизиям
+          К версиям
         </Link>
       </div>
 
@@ -77,12 +77,12 @@ export function ReportsPage() {
       <Card className="table-panel">
         <Card.Body className="p-0">
           {data.results.length === 0 ? (
-            <p className="reports-empty">Ревизии для отчётов не найдены</p>
+            <p className="reports-empty">Версии для отчётов не найдены</p>
           ) : (
             <Table responsive hover className="align-middle mb-0">
               <thead>
                 <tr>
-                  <th>Ревизия</th>
+                  <th>Версия</th>
                   <th>Изделие</th>
                   <th>Статус</th>
                   <th className="text-center">Пункты</th>

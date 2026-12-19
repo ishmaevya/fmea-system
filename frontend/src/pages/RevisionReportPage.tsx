@@ -35,7 +35,7 @@ export function RevisionReportPage() {
 
   const reload = useCallback(async () => {
     if (!Number.isFinite(revisionId)) {
-      setError("Некорректный идентификатор ревизии");
+      setError("Некорректный идентификатор версии");
       setLoading(false);
       return;
     }
@@ -97,14 +97,14 @@ export function RevisionReportPage() {
         items={[
           { label: "Главная", path: "/" },
           { label: "Отчёты", path: "/reports" },
-          { label: `Ревизия ${revision.version}`, path: `/revisions/${revision.id}` },
+          { label: `Версия ${revision.version}`, path: `/revisions/${revision.id}` },
           { label: "Отчёт" },
         ]}
       />
 
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
-          <h1 className="page-title">Отчёт по ревизии {revision.version}</h1>
+          <h1 className="page-title">Отчёт по версии {revision.version}</h1>
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <RevisionStatusBadge status={revision.status} />
             <span className="page-subtitle">
@@ -115,7 +115,7 @@ export function RevisionReportPage() {
         </div>
         <div className="d-flex gap-2 flex-wrap">
           <Link to={`/revisions/${revision.id}`} className="fmea-button">
-            К ревизии
+            К версии
           </Link>
           <Button
             className="fmea-button fmea-button-blue"
@@ -220,7 +220,7 @@ export function RevisionReportPage() {
           <h2 className="home-section-title">Топ рисков</h2>
           {topRisks.length === 0 ? (
             <Alert variant="light" className="m-0">
-              В ревизии нет пунктов FMEA для отчёта.
+              В версии нет пунктов FMEA для отчёта.
             </Alert>
           ) : (
             <Table responsive hover size="sm" className="fmea-table align-middle">

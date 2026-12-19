@@ -138,7 +138,7 @@ export function ProductsPage() {
         <div>
           <h1 className="page-title">Изделия</h1>
           <p className="page-subtitle">
-            Каталог медицинских изделий и их FMEA-ревизий
+            Каталог медицинских изделий и версий анализа рисков
           </p>
         </div>
         <Button className="fmea-button" onClick={openCreate}>

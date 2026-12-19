@@ -339,39 +339,7 @@ export function ProductPage() {
         </RoleGate>
       </div>
 
-      <Tabs defaultActiveKey="overview" className="mb-4">
-        <Tab eventKey="overview" title="Обзор">
-          <Card className="detail-card mt-3">
-            <Card.Body className="detail-info">
-              <Row className="g-3">
-                <Col md={6}>
-                  <div className="text-secondary small">Изготовитель</div>
-                  <div>{product.manufacturer || "—"}</div>
-                </Col>
-                <Col md={6}>
-                  <div className="text-secondary small">Обозначение ТУ</div>
-                  <div>{product.tu_code || "—"}</div>
-                </Col>
-                <Col xs={12}>
-                  <div className="text-secondary small">Описание</div>
-                  <div>{product.description || "—"}</div>
-                </Col>
-                <Col xs={12} md={4}>
-                  <div className="text-secondary small">Исполнения</div>
-                  <div>{product.variants_count}</div>
-                </Col>
-                <Col xs={12} md={4}>
-                  <div className="text-secondary small">Компоненты</div>
-                  <div>{product.components_count}</div>
-                </Col>
-                <Col xs={12} md={4}>
-                  <div className="text-secondary small">Ревизии</div>
-                  <div>{product.revisions_count}</div>
-                </Col>
-              </Row>
-            </Card.Body>
-          </Card>
-        </Tab>
+      <Tabs defaultActiveKey="revisions" className="mb-4">
 
         <Tab eventKey="variants" title={`Исполнения (${variants.length})`}>
           <div className="d-flex justify-content-end mt-3 mb-2">
@@ -459,12 +427,12 @@ export function ProductPage() {
           </Card>
         </Tab>
 
-        <Tab eventKey="revisions" title={`Ревизии (${revisions.length})`}>
+        <Tab eventKey="revisions" title={`Версии (${revisions.length})`}>
           <div className="d-flex justify-content-end mt-3 mb-2">
             <RoleGate roles={["engineer", "quality", "admin"]}>
               {product.status === "active" && (
                 <Button size="sm" onClick={openRevision}>
-                  Новая ревизия
+                  Новая версия
                 </Button>
               )}
             </RoleGate>
@@ -485,7 +453,7 @@ export function ProductPage() {
                 {revisions.length === 0 && (
                   <tr>
                     <td colSpan={6} className="text-center text-secondary py-4">
-                      Ревизии не созданы
+                      Версии не созданы
                     </td>
                   </tr>
                 )}
@@ -751,7 +719,7 @@ export function ProductPage() {
       <Modal show={showRevision} onHide={() => setShowRevision(false)} centered>
         <Form onSubmit={handleRevisionCreate}>
           <Modal.Header closeButton>
-            <Modal.Title>Новая ревизия</Modal.Title>
+            <Modal.Title>Новая версия</Modal.Title>
           </Modal.Header>
           <Modal.Body>
             {revisionError && <Alert variant="danger">{revisionError}</Alert>}
@@ -803,7 +771,7 @@ export function ProductPage() {
                 />
               </Col>
               <Col xs={12}>
-                <Form.Label>Основана на ревизии</Form.Label>
+                <Form.Label>Основана на версии</Form.Label>
                 <Form.Select
                   value={revisionForm.based_on ?? ""}
                   onChange={(event) =>
