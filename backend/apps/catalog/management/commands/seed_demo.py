@@ -53,7 +53,7 @@ class Command(BaseCommand):
         self.stdout.write("Создание демо-данных FMEA для увлажнителя дыхательных смесей...")
 
         user, _ = User.objects.get_or_create(
-            email="engineer@example.com",
+            email="engineer@bmstu.ru",
             defaults={
                 "full_name": "Ишмаев Я.Д.",
                 "role": "engineer",
@@ -66,7 +66,7 @@ class Command(BaseCommand):
         user.save()
 
         quality, _ = User.objects.get_or_create(
-            email="quality@example.com",
+            email="quality@bmstu.ru",
             defaults={
                 "full_name": "Менеджер по качеству",
                 "role": "quality",
@@ -870,7 +870,7 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Инциденты импортированы (knowledge)."))
         except Exception as e:
             self.stdout.write(self.style.WARNING(f"Импорт инцидентов пропущен: {e}"))
-        self.stdout.write("Пользователи: engineer@example.com / quality@example.com / Pass12345!")
+        self.stdout.write("Пользователи: engineer@bmstu.ru / quality@bmstu.ru / Pass12345!")
         self.stdout.write(
             f"Изделие: {product.code} — {product.name}, ревизия: {revision.version}, пунктов: {FMEAItem.objects.filter(revision=revision).count()}"
         )

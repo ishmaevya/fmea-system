@@ -72,8 +72,8 @@ docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d
 
 | Email | Пароль | Роль |
 |---|---|---|
-| `engineer@example.com` | `Pass12345!` | engineer |
-| `quality@example.com` | `Pass12345!` | quality |
+| `engineer@bmstu.ru` | `Pass12345!` | engineer |
+| `quality@bmstu.ru` | `Pass12345!` | quality |
 
 Администратора создайте вручную:
 

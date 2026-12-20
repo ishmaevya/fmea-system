@@ -50,7 +50,7 @@ def test_audit_list_fields_and_order(api_client, audit_events, admin_user, engin
     results = response.json()["results"]
     assert results[0]["id"] == second.pk
     assert results[0]["action"] == "approve"
-    assert results[0]["user_email"] == "quality@example.com"
+    assert results[0]["user_email"] == "quality@bmstu.ru"
     assert results[0]["entity_type"] == "FMEARevision"
     assert results[0]["created_at"]
 

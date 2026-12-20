@@ -31,7 +31,7 @@ def test_upload_product_attachment(api_client, engineer, product):
     assert data["original_name"] == "protocol.pdf"
     assert data["content_type"] == "application/pdf"
     assert data["size"] == len(b"%PDF-1.4 demo")
-    assert data["uploaded_by_email"] == "engineer@example.com"
+    assert data["uploaded_by_email"] == "engineer@bmstu.ru"
     assert data["download_url"]
 
     attachment = Attachment.objects.get(pk=data["id"])
@@ -114,7 +114,7 @@ def test_delete_requires_author_or_quality(api_client, engineer, quality, produc
     attachment = Attachment.objects.get(pk=attachment_id)
 
     other = User.objects.create_user(
-        email="other@example.com",
+        email="other@bmstu.ru",
         password="Pass12345!",
         role=User.Role.ENGINEER,
         full_name="Другой инженер",

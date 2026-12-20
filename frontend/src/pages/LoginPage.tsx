@@ -50,7 +50,7 @@ export function LoginPage() {
         <Col xs={12} md={8} lg={5}>
           <Card className="login-card">
             <Card.Body>
-              <h1 className="login-title">Вход в систему анализа отказов медизделий</h1>
+              <h1 className="login-title">Вход в систему</h1>
 
               {error && <Alert variant="danger">{error}</Alert>}
 
@@ -62,7 +62,6 @@ export function LoginPage() {
                     autoComplete="username"
                     value={email}
                     onChange={(event) => setEmail(event.target.value)}
-                    placeholder="engineer@example.com"
                     required
                   />
                 </Form.Group>
@@ -87,11 +86,6 @@ export function LoginPage() {
                   {submitting ? "Вход..." : "Войти"}
                 </Button>
               </Form>
-
-              <div className="login-demo small">
-                Демо: <code>engineer@example.com</code> /{" "}
-                <code>Pass12345!</code>
-              </div>
             </Card.Body>
           </Card>
         </Col>

@@ -35,7 +35,7 @@ def test_create_stub_suggestion(api_client, engineer, revision, component):
     assert data["model_name"] == "rule-based-demo-v1"
     assert data["status"] == SuggestionStatus.NEW
     assert data["component_code"] == component.code
-    assert data["created_by_email"] == "engineer@example.com"
+    assert data["created_by_email"] == "engineer@bmstu.ru"
     assert "Проверить нагрев" in data["prompt"]
     assert "не реальная языковая модель" in data["response"]["disclaimer"]
     assert len(data["response"]["suggestions"]) == 1
@@ -131,7 +131,7 @@ def test_reject_suggestion_permissions(api_client, engineer, quality, revision, 
     suggestion_id = created.json()["id"]
 
     other = User.objects.create_user(
-        email="other@example.com",
+        email="other@bmstu.ru",
         password="Pass12345!",
         role=User.Role.ENGINEER,
         full_name="Другой инженер",
