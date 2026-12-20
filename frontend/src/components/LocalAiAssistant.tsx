@@ -345,7 +345,7 @@ export function LocalAiAssistant({
           item.id === suggestion.id ? { ...item, status: "applied" } : item,
         ),
       );
-      setNotice("Предложение применено: пункт FMEA добавлен в ревизию.");
+      setNotice("Предложение применено: пункт FMEA добавлен в версию.");
       await onApplied();
     } catch (cause) {
       console.error("[WebLLM] failed to apply suggestion", cause);
@@ -518,7 +518,7 @@ export function LocalAiAssistant({
 
         {!canEdit && (
           <Alert variant="info">
-            Ревизия доступна только для просмотра. Применение локальных предложений отключено.
+            Версия доступна только для просмотра. Применение локальных предложений отключено.
           </Alert>
         )}
 

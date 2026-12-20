@@ -6,16 +6,19 @@ Everything needed for a reproducible build lives in this directory:
 
 * ``openfda_humidifier_100.csv`` - curated MAUDE report keys and categories;
 * ``maude_details.json`` - official detail-page fields fetched from accessdata.fda.gov;
+* ``openfda_new_devices.csv``/``.json`` - openFDA reports for humidifiers and
+  the three new products (VENT-001, DEFIB-001, PULSE-001);
 * ``legacy_incidents.json`` - the original hand-reviewed real records;
 * ``demo_incidents.json`` - demo ``SUPP-*`` records that must never be pruned.
 
 Usage::
 
     python build_maude_corpus.py
-    python build_maude_corpus.py --fetch   # refresh maude_details.json first
+    python build_maude_corpus.py --fetch         # refresh maude_details.json
+    python build_maude_corpus.py --fetch-openfda # refresh openFDA reports
 
-``--fetch`` requires network access. Without it the checked-in
-``maude_details.json`` is used and the build is fully offline.
+Both fetch flags require network access. Without them the checked-in source
+files are used and the build is fully offline and reproducible.
 """
 
 from __future__ import annotations
@@ -27,6 +30,8 @@ import json
 import re
 import sys
 import time
+import urllib.error
+import urllib.parse
 import urllib.request
 from collections import Counter, defaultdict
 from datetime import datetime
@@ -39,6 +44,62 @@ CSV_FILE = SOURCE_DIR / "openfda_humidifier_100.csv"
 DETAILS_FILE = SOURCE_DIR / "maude_details.json"
 LEGACY_FILE = SOURCE_DIR / "legacy_incidents.json"
 DEMO_FILE = SOURCE_DIR / "demo_incidents.json"
+NEW_CSV_FILE = SOURCE_DIR / "openfda_new_devices.csv"
+NEW_DETAILS_FILE = SOURCE_DIR / "openfda_new_devices.json"
+NEW_DEVICE_LIMITS = {
+    "Humidifier": 16,
+    "Defibrillator": 12,
+    "Ventilator": 12,
+    "PulseOximeter": 12,
+}
+
+# Round-robin selection favours frequent event types. These reports are kept
+# explicitly because they cover components that otherwise appear only in rare
+# single-report groups (electrode impedance, alarm, signal processing).
+PINNED_NEW_DEVICE_REPORTS = {
+    "Defibrillator": ("1418596", "1187940"),
+    "PulseOximeter": ("1052104",),
+}
+
+# Queries used by --fetch-openfda. A broad query plus targeted problem queries
+# keeps the corpus diverse instead of collecting only the most frequent event.
+OPENFDA_QUERIES = (
+    ("Humidifier", "HUMIDIFIER, RESPIRATORY GAS", "", 30),
+    ("Humidifier", "HUMIDIFIER, RESPIRATORY GAS", "Overheating of Device", 8),
+    ("Humidifier", "HUMIDIFIER, RESPIRATORY GAS", "Leak/Splash", 8),
+    ("Humidifier", "HUMIDIFIER, RESPIRATORY GAS", "Temperature Problem", 8),
+    ("Humidifier", "RESPIRATORY HUMIDIFIER", "Melted", 6),
+    ("Humidifier", "RESPIRATORY HUMIDIFIER", "No Audible Alarm", 6),
+    ("Humidifier", "BREATHING CIRCUIT", "Restricted Flow rate", 6),
+    ("Humidifier", "BREATHING CIRCUIT", "Contamination /Decontamination Problem", 6),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "", 40),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Battery Problem", 8),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Failure to Charge", 8),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Defibrillation/Stimulation Problem", 8),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Failure to Convert Rhythm", 6),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Loss of Power", 6),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "Device Displays Incorrect Message", 6),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "False Alarm", 6),
+    ("Defibrillator", "DEFIBRILLATOR, EXTERNAL", "High impedance", 4),
+    ("Ventilator", "CPAP", "", 30),
+    ("Ventilator", "CPAP", "Increase in Pressure", 6),
+    ("Ventilator", "CPAP", "Decrease in Pressure", 6),
+    ("Ventilator", "CPAP", "No Flow", 6),
+    ("Ventilator", "CPAP", "Leak/Splash", 6),
+    ("Ventilator", "CPAP", "Disconnection", 6),
+    ("Ventilator", "CPAP", "Device Alarm System", 6),
+    ("Ventilator", "CPAP", "Circuit Failure", 6),
+    ("Ventilator", "CPAP", "Pressure Problem", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "", 20),
+    ("PulseOximeter", "PULSE OXIMETER", "High Readings", 8),
+    ("PulseOximeter", "PULSE OXIMETER", "False Reading From Device Non-Compliance", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "Failure to Power Up", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "No Display/Image", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "Detachment Of Device Component", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "Device Alarm System", 6),
+    ("PulseOximeter", "PULSE OXIMETER", "Low Readings", 8),
+    ("PulseOximeter", "PULSE OXIMETER", "Failure to Read Input Signal", 4),
+)
 
 DETAIL_URL = (
     "https://www.accessdata.fda.gov/scripts/cdrh/cfdocs/cfmaude/detail.cfm?mdrfoi__id={key}"
@@ -73,10 +134,39 @@ COMPONENT_KEYWORDS = {
     "VENTS": ["vents", "ventilation", "filter", "airflow", "obstruction"],
     "BRACKET": ["bracket", "mount"],
     "THERMOMETER": ["thermometer", "temperature reading"],
-    "HOUSING": ["housing", "enclosure", "liquid ingress"],
+    "HOUSING": ["housing", "enclosure", "liquid ingress", "mount"],
     "LIMIT_BTN": ["limit button", "mechanical"],
     "POWER_BTN": ["power button", "switch"],
     "TEST_CONN": ["test connector", "service port"],
+    # Components of the three new products. Codes and tokens are shared with
+    # backend/component_aliases.json so lexical RAG search can find them.
+    "MIX": ["gas mixture", "mixture", "blend", "oxygen", "gas"],
+    "FLOW": ["flow", "airflow", "obstruction", "blockage", "pressure", "cpap", "valve"],
+    "HUM": ["humidification", "humidifier", "water", "condensate"],
+    "HEAT": ["heat", "heating element", "insufficient heating", "overheat", "temperature"],
+    "PAT": ["breathing circuit", "circuit", "tubing", "cannula", "connector", "detachment", "leak", "splash"],
+    "GAS": ["gas", "gas line", "airflow", "connection", "disconnection"],
+    "O2S": ["oxygen sensor", "oxygen", "o2", "sensor"],
+    "PWR": ["power", "battery", "battery depletion", "charge", "charging", "power cable", "mains cable"],
+    "CTRL": ["controller", "control panel", "display", "alarm", "audible", "software", "firmware", "operating system", "button"],
+    "BODY": ["housing", "enclosure", "mount", "bracket", "crack", "break", "fracture"],
+    "HV": ["high voltage", "defibrillation", "shock", "energy", "capacitor", "discharge"],
+    "CAP": ["capacitor", "charge", "energy", "discharge"],
+    "BATT": ["battery", "battery depletion", "battery failure", "power"],
+    "CHARGE": ["charge", "charging", "battery"],
+    "PADS": ["electrode", "electrodes", "pad", "pads", "contact", "impedance"],
+    "ECG": ["ecg", "ekg", "rhythm", "electrocardiogram", "input signal", "signal artifact"],
+    "LEADS": ["lead", "leads", "cable", "wire", "connector", "electrode"],
+    "UI": ["display", "screen", "control panel", "user interface", "button"],
+    "AUDIO": ["alarm", "audible", "prompt", "beep", "speaker"],
+    "PRINT": ["printer", "print", "documentation"],
+    "MOD": ["display", "screen", "controller", "software", "firmware"],
+    "ALG": ["algorithm", "signal", "reading", "readings", "result", "spo2", "sensor"],
+    "SENSOR": ["sensor", "probe", "oximeter", "spo2", "pulse"],
+    "CABLE": ["cable", "wire", "connector", "lead", "leads", "detachment"],
+    "ALARM": ["alarm", "audible", "prompt", "beep", "speaker"],
+    "USB": ["usb", "data", "connection"],
+    "DEVICE": ["device", "failure", "malfunction"],
 }
 
 # MAUDE problem code -> affected component(s).
@@ -144,6 +234,49 @@ TERM_COMPONENTS = (
     (r"overfill|autofill|water supply", ["AUTOFILL"]),
     (r"noise", ["VENTS"]),
 )
+
+# openFDA problem names mean different components on different devices: a
+# "Break" is a patient-circuit fault on a ventilator but a lead or enclosure
+# fault on a defibrillator. Family-specific mapping keeps new-device keywords
+# out of the humidifier vocabulary and vice versa.
+FAMILY_TERM_COMPONENTS = {
+    "Defibrillator": (
+        (r"\bbattery\b|low battery|premature discharge|\bpower\b|charging|\bcharge\b", ["BATT", "CHARGE"]),
+        (r"capacitor|high voltage|defibrillat|stimulation|shock|energy|\bdischarge\b|convert rhythm|pacing", ["HV", "CAP"]),
+        (r"electrode|pad|adhesive|impedance|contact", ["PADS"]),
+        (r"ecg|ekg|electrocardi|rhythm|input signal|signal artifact|captur", ["ECG", "LEADS"]),
+        (r"display|screen|message|interface|keying|self-activation", ["UI"]),
+        (r"alarm|audible|prompt|beep", ["AUDIO"]),
+        (r"printer|print|documentation", ["PRINT"]),
+        (r"cable|wire|connector|lead|detachment|break|fracture|component|structural", ["LEADS", "BODY"]),
+        (r"usb|data|connection", ["PRINT"]),
+    ),
+    "PulseOximeter": (
+        (r"spo2|reading|readings|result|oximeter|probe|sensor|signal|artifact|non-compliance", ["SENSOR", "ALG"]),
+        (r"display|image|screen|visual", ["MOD"]),
+        (r"alarm|audible|prompt|beep", ["ALARM"]),
+        (r"power|battery|charging|charge", ["PWR"]),
+        (r"cable|connector|detachment|connection|lead|wire", ["CABLE"]),
+        (r"usb|data|transfer", ["USB"]),
+        (r"damage|broken|fracture|housing|drop", ["BODY"]),
+    ),
+    "Ventilator": (
+        (r"pressure|cpap|volume|output|flow|obstruct|blockage|restricted|no flow", ["FLOW"]),
+        (r"leak|splash|disconnect|circuit|hole in material|material split|crack|detachment", ["PAT", "GAS"]),
+        (r"gas|mixture|blend|oxygen|o2", ["MIX", "O2S"]),
+        (r"humid|water|condens|heat|temperature|contamination|foreign material", ["HUM", "HEAT"]),
+        (r"alarm|audible|prompt|beep", ["CTRL"]),
+        (r"power|shutdown|failure to power", ["PWR"]),
+        (r"display|screen|message|interface|software|firmware|operating system|recalibrat|mechanical|design|structure", ["CTRL", "BODY"]),
+        (r"fire|smoke|odor|degraded|device|failure", ["BODY"]),
+    ),
+}
+
+FAMILY_FALLBACK_COMPONENTS = {
+    "Defibrillator": "DEVICE",
+    "PulseOximeter": "DEVICE",
+    "Ventilator": "DEVICE",
+}
 
 MOJIBAKE = {
     "Ã¤": "ä",
@@ -327,6 +460,17 @@ def problem_codes(entry: dict) -> list[str]:
 
 def keywords_for(entry: dict, terms: list[str], override: str | None = None) -> list[str]:
     components = [override] if override else []
+    family = (entry.get("family") or "").strip()
+    if not components and family in FAMILY_TERM_COMPONENTS:
+        haystack = " ".join(terms).lower()
+        for pattern, names in FAMILY_TERM_COMPONENTS[family]:
+            if re.search(pattern, haystack):
+                for name in names:
+                    if name not in components:
+                        components.append(name)
+        if not components:
+            fallback = FAMILY_FALLBACK_COMPONENTS.get(family, "DEVICE")
+            components = list(COMPONENT_KEYWORDS[fallback])
     if not components:
         for code in problem_codes(entry):
             for name in CODE_COMPONENTS.get(code, []):
@@ -344,6 +488,10 @@ def keywords_for(entry: dict, terms: list[str], override: str | None = None) -> 
         for token in COMPONENT_KEYWORDS.get(name, []):
             if token not in keywords:
                 keywords.append(token)
+    if not keywords:
+        # Real reports with an unrecognised problem still need a controlled
+        # keyword so that validation and lexical search keep working.
+        keywords = list(COMPONENT_KEYWORDS["DEVICE"])
     return keywords
 
 
@@ -431,7 +579,7 @@ def build_record(
     if len(device_problem) > 255:
         device_problem = device_problem[:252].rsplit(" ", 1)[0] + "..."
 
-    event_date = parse_date(entry.get("date_of_event"))
+    event_date = parse_date(entry.get("date_of_event")) or parse_date(entry.get("report_date"))
     if not event_date and existing:
         event_date = existing.get("event_date")
 
@@ -558,6 +706,194 @@ def select_extra(details: dict[str, dict]) -> list[dict]:
         if item:
             selected.append(item)
     print(f"  extra bulk: {len(selected)} selected")
+    return selected
+
+
+def refresh_openfda_details() -> tuple[dict[str, dict], list[dict]]:
+    """Fetch curated openFDA reports for humidifiers and the new devices."""
+    details: dict[str, dict] = {}
+    csv_rows: list[dict] = []
+    seen_report_numbers: set[str] = set()
+
+    for family, generic_name, problem, limit in OPENFDA_QUERIES:
+        search = f'device.generic_name:"{generic_name}"'
+        if problem:
+            search += f' AND product_problems:"{problem}"'
+        url = (
+            "https://api.fda.gov/device/event.json?search="
+            + urllib.parse.quote(search, safe="")
+            + f"&limit={limit}"
+        )
+        request = urllib.request.Request(url, headers={"User-Agent": "fmea-corpus-builder/1.0"})
+        try:
+            with urllib.request.urlopen(request, timeout=45) as response:
+                payload = json.load(response)
+        except urllib.error.HTTPError as exc:
+            if exc.code != 404:  # openFDA uses 404 for "no matches found"
+                print(f"  ! openFDA {family}/{problem}: {exc}", file=sys.stderr)
+            continue
+        except Exception as exc:  # noqa: BLE001 - keep going through transient errors
+            print(f"  ! openFDA {family}/{problem}: {exc}", file=sys.stderr)
+            continue
+
+        for result in payload.get("results", []):
+            key = str(result.get("mdr_report_key") or "").strip()
+            report_number = str(result.get("report_number") or "").strip()
+            if not key or not report_number or key in details or report_number in seen_report_numbers:
+                continue
+            seen_report_numbers.add(report_number)
+
+            device = (result.get("device") or [{}])[0]
+            texts = result.get("mdr_text") or []
+
+            def text_of(code: str) -> str:
+                return next(
+                    (str(item.get("text") or "") for item in texts if item.get("text_type_code") == code),
+                    "",
+                )
+
+            brand = tidy(device.get("brand_name") or generic_name)
+            model = tidy(device.get("model_number") or "")
+            problems = "; ".join(str(item) for item in (result.get("product_problems") or []))
+            health = "; ".join(
+                str(item) for item in ((result.get("patient") or [{}])[0].get("patient_problems") or [])
+            )
+            description = text_of("Description of Event or Problem")
+            narrative = text_of("Additional Manufacturer Narrative")
+            manufacturer = tidy(
+                result.get("manufacturer_name") or device.get("manufacturer_d_name") or ""
+            )
+
+            entry = {
+                "mdr_key": key,
+                "report_number": report_number,
+                "brand_page": brand,
+                "common_device": tidy(device.get("generic_name") or generic_name),
+                "model_page": model,
+                "manufacturer_page": manufacturer,
+                "problem_page": problems,
+                "health_page": health,
+                "event_page": tidy(result.get("event_type") or ""),
+                "description": description,
+                "narrative_extra": narrative,
+                "date_of_event": str(result.get("date_of_event") or ""),
+                "report_date": str(result.get("date_report") or ""),
+                "family": family,
+            }
+            details[key] = entry
+            csv_rows.append(
+                {
+                    "category": family,
+                    "report": key,
+                    "date": entry["date_of_event"],
+                    "event": entry["event_page"],
+                    "product_code": str(device.get("device_report_product_code") or ""),
+                    "generic_name": entry["common_device"],
+                    "device_name": f"{brand} {model}".strip(),
+                    "brand": brand,
+                    "problems": problems,
+                    "manufacturer": manufacturer,
+                    "text": description or narrative,
+                }
+            )
+
+    print(f"  openFDA: {len(details)} candidate reports fetched")
+    with NEW_DETAILS_FILE.open("w", encoding="utf-8") as handle:
+        json.dump(details, handle, ensure_ascii=False, indent=1)
+    with NEW_CSV_FILE.open("w", encoding="utf-8-sig", newline="") as handle:
+        fieldnames = [
+            "category", "report", "date", "event", "product_code", "generic_name",
+            "device_name", "brand", "problems", "manufacturer", "text",
+        ]
+        writer = csv.DictWriter(handle, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(csv_rows)
+    print(f"  saved {NEW_DETAILS_FILE} and {NEW_CSV_FILE}")
+    return details, csv_rows
+
+
+def select_new_devices(details: dict[str, dict], existing_report_numbers: set[str]) -> list[dict]:
+    """Pick diverse openFDA reports per device family using per-family caps."""
+    with NEW_CSV_FILE.open(encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+
+    grouped: dict[str, dict[str, list[tuple[dict, dict]]]] = defaultdict(
+        lambda: defaultdict(list)
+    )
+    pinned_candidates: dict[str, dict[str, tuple[dict, dict]]] = defaultdict(dict)
+    seen_signatures: set[str] = set()
+    skipped: Counter[str] = Counter()
+
+    for row in rows:
+        family = (row.get("category") or "").strip()
+        key = (row.get("report") or "").strip()
+        entry = details.get(key)
+        if not entry:
+            skipped["no_details"] += 1
+            continue
+        if entry.get("report_number") in existing_report_numbers:
+            skipped["already_in_corpus"] += 1
+            continue
+        device_haystack = " ".join(
+            str(entry.get(field) or "")
+            for field in ("brand_page", "common_device", "model_page", "manufacturer_page")
+        ).upper()
+        if any(
+            token in device_haystack
+            for token in ("AQUAPAK", "AQUAKPAK", "6 PSI", "LIVANOVA", "HEATER-COOLER", "HEATER COOLER")
+        ):
+            skipped["excluded_device"] += 1
+            continue
+
+        text = tidy(row.get("text")) or tidy(entry.get("description"))
+        if len(text) < 40:
+            skipped["no_text"] += 1
+            continue
+        signature = " ".join(re.sub(r"[^a-z0-9 ]", " ", text.lower()).split())
+        if signature in seen_signatures:
+            skipped["near_duplicate"] += 1
+            continue
+        seen_signatures.add(signature)
+
+        terms = problem_terms(entry)
+        primary = terms[0] if terms else (entry.get("event_page") or "Other")
+        grouped[family][primary].append((row, entry))
+        if entry.get("report_number"):
+            pinned_candidates[family][entry["report_number"]] = (row, entry)
+
+    selected: list[dict] = []
+    for family, groups in sorted(grouped.items()):
+        order = sorted(groups, key=lambda name: (-len(groups[name]), name))
+        ordered: list[tuple[dict, dict]] = []
+        for index in range(max((len(items) for items in groups.values()), default=0)):
+            for primary in order:
+                if index < len(groups[primary]):
+                    ordered.append(groups[primary][index])
+        priority: list[tuple[dict, dict]] = []
+        priority_numbers: set[str] = set()
+        for report_number in PINNED_NEW_DEVICE_REPORTS.get(family, ()):
+            candidate = pinned_candidates[family].get(report_number)
+            if candidate and report_number not in priority_numbers:
+                priority.append(candidate)
+                priority_numbers.add(report_number)
+        ordered = priority + [
+            item
+            for item in ordered
+            if item[1].get("report_number") not in priority_numbers
+        ]
+
+        limit = NEW_DEVICE_LIMITS.get(family, NEW_DEVICE_LIMITS["Defibrillator"])
+        for row, entry in ordered[:limit]:
+            item = build_record(
+                entry,
+                csv_text=row.get("text"),
+                csv_problems=row.get("problems", ""),
+            )
+            if item:
+                selected.append(item)
+        print(f"  {family}: {min(len(ordered), limit)} selected from {sum(len(v) for v in groups.values())}")
+
+    print(f"  new-device skipped: {dict(sorted(skipped.items()))}")
     return selected
 
 
@@ -693,6 +1029,11 @@ def main() -> None:
         action="store_true",
         help="refresh maude_details.json from accessdata.fda.gov before building",
     )
+    parser.add_argument(
+        "--fetch-openfda",
+        action="store_true",
+        help="refresh openFDA details/CSV for humidifiers and the new devices before building",
+    )
     args = parser.parse_args()
 
     if args.fetch:
@@ -700,6 +1041,13 @@ def main() -> None:
     else:
         with DETAILS_FILE.open(encoding="utf-8") as handle:
             details = json.load(handle)
+
+    if args.fetch_openfda:
+        new_details, _ = refresh_openfda_details()
+    else:
+        with NEW_DETAILS_FILE.open(encoding="utf-8") as handle:
+            new_details = json.load(handle)
+    details.update(new_details)
 
     details_by_report = {
         entry["report_number"]: entry for entry in details.values() if entry.get("report_number")
@@ -711,12 +1059,20 @@ def main() -> None:
     # Exclude every record that belongs to the legacy set, including the ones
     # collapsed as near-duplicates above. Otherwise they would be re-added from
     # the CSV on the next build.
-    existing_report_numbers = {
+    legacy_report_numbers = {
         record["source_id"].removeprefix("maude:") for record in load_incidents(LEGACY_FILE)
     }
-    csv_records = select_csv(details, existing_report_numbers)
+    with CSV_FILE.open(encoding="utf-8-sig", newline="") as handle:
+        humidifier_keys = [row["report"].strip() for row in csv.DictReader(handle)]
+    static_report_numbers = legacy_report_numbers | {
+        details[key]["report_number"]
+        for key in humidifier_keys + [key for key, _ in EXTRA_RECORDS]
+        if key in details and details[key].get("report_number")
+    }
+    csv_records = select_csv(details, legacy_report_numbers)
     extra = select_extra(details)
-    records = demo + legacy + csv_records + extra
+    new_devices = select_new_devices(details, static_report_numbers)
+    records = demo + legacy + csv_records + extra + new_devices
 
     validate(records)
     CORPUS_FILE.write_text(

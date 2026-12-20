@@ -38,7 +38,7 @@ export function ProductCard({ product, onArchive }: ProductCardProps) {
           </div>
           <div>
             <strong>{product.revisions_count}</strong>
-            <span>ревизии</span>
+            <span>версии</span>
           </div>
         </div>
         <div className="product-card-actions">

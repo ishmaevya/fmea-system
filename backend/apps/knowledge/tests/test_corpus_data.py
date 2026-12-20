@@ -9,6 +9,14 @@ CORPUS_FILE = DATA_DIR / "maude_incidents.json"
 SOURCE_DIR = DATA_DIR / "source"
 CSV_FILE = SOURCE_DIR / "openfda_humidifier_100.csv"
 GENERATOR_FILE = SOURCE_DIR / "build_maude_corpus.py"
+NEW_CSV_FILE = SOURCE_DIR / "openfda_new_devices.csv"
+NEW_DETAILS_FILE = SOURCE_DIR / "openfda_new_devices.json"
+NEW_DEVICE_COUNTS = {
+    "Humidifier": 16,
+    "Defibrillator": 12,
+    "Ventilator": 12,
+    "PulseOximeter": 12,
+}
 
 DETAIL_URL = re.compile(
     r"^https://www\.accessdata\.fda\.gov/scripts/cdrh/cfdocs/cfmaude/detail\.cfm\?mdrfoi__id=\d+$"
@@ -33,9 +41,9 @@ def test_corpus_has_expected_composition():
     real = [record for record in records if not record.get("is_demo")]
     demo = [record for record in records if record.get("is_demo")]
 
-    assert len(real) == 107
+    assert len(real) == 159
     assert len(demo) == 9
-    assert len(records) == 116
+    assert len(records) == 168
 
     counts = Counter(record["source_id"] for record in records)
     assert [source_id for source_id, count in counts.items() if count > 1] == []
@@ -111,3 +119,36 @@ def test_curated_csv_source_is_kept_in_repository():
     lines = CSV_FILE.read_text(encoding="utf-8-sig").splitlines()
     assert lines[0].startswith("category,report,date,event")
     assert len(lines) == 101
+
+
+def test_corpus_covers_new_openfda_device_families():
+    assert NEW_CSV_FILE.exists()
+    assert NEW_DETAILS_FILE.exists()
+
+    with NEW_DETAILS_FILE.open(encoding="utf-8") as handle:
+        details = json.load(handle)
+    report_numbers = {family: set() for family in NEW_DEVICE_COUNTS}
+    for entry in details.values():
+        family = entry.get("family")
+        if family in report_numbers and entry.get("report_number"):
+            report_numbers[family].add(f"maude:{entry['report_number']}")
+    real = [record for record in load_corpus() if not record.get("is_demo")]
+
+    for family, expected in NEW_DEVICE_COUNTS.items():
+        selected = [record for record in real if record["source_id"] in report_numbers[family]]
+        assert len(selected) == expected, family
+        assert all(len(record["description"]) >= 40 for record in selected)
+        assert all(record["component_keywords"] for record in selected)
+
+    def has_keyword(family: str, keyword: str) -> bool:
+        ids = report_numbers[family]
+        return any(
+            keyword in record["component_keywords"]
+            for record in real
+            if record["source_id"] in ids
+        )
+
+    assert has_keyword("Defibrillator", "battery")
+    assert has_keyword("Defibrillator", "high voltage")
+    assert has_keyword("PulseOximeter", "spo2")
+    assert has_keyword("Ventilator", "pressure")

@@ -99,7 +99,7 @@ export function RevisionPage() {
 
   useEffect(() => {
     if (!Number.isInteger(revisionId) || revisionId <= 0) {
-      setError("Некорректный идентификатор ревизии");
+      setError("Некорректный идентификатор версии");
       setLoading(false);
       return;
     }
@@ -231,7 +231,7 @@ export function RevisionPage() {
   };
 
   if (loading && !revision) {
-    return <LoadingPanel label="Загрузка ревизии..." />;
+    return <LoadingPanel label="Загрузка версии..." />;
   }
 
   if (error) {
@@ -239,7 +239,7 @@ export function RevisionPage() {
   }
 
   if (!revision) {
-    return <Alert variant="warning">Ревизия не найдена.</Alert>;
+    return <Alert variant="warning">Версия не найдена.</Alert>;
   }
 
   return (
@@ -253,12 +253,12 @@ export function RevisionPage() {
               label: revision.product_code,
               path: `/products/${revision.product}`,
             },
-            { label: `Ревизия ${revision.version}` },
+            { label: `Версия ${revision.version}` },
           ]}
         />
         <div className="d-flex justify-content-between align-items-start gap-3">
           <div>
-            <h1 className="page-title">Ревизия {revision.version}</h1>
+            <h1 className="page-title">Версия {revision.version}</h1>
             <div className="d-flex align-items-center gap-2 flex-wrap">
               <RevisionStatusBadge status={revision.status} />
               <span className="page-subtitle">
@@ -289,7 +289,7 @@ export function RevisionPage() {
                   onClick={() =>
                     void runWorkflow(
                       () => submitRevision(revision.id),
-                      "Ревизия отправлена на проверку",
+                      "Версия отправлена на проверку",
                     )
                   }
                 >
@@ -307,7 +307,7 @@ export function RevisionPage() {
                     onClick={() =>
                       void runWorkflow(
                         () => approveRevision(revision.id),
-                        "Ревизия утверждена",
+                        "Версия утверждена",
                       )
                     }
                   >
@@ -325,7 +325,7 @@ export function RevisionPage() {
                       void runWorkflow(
                         () =>
                           rejectRevision(revision.id, { reason: reason.trim() }),
-                        "Ревизия возвращена в черновик",
+                        "Версия возвращена в черновик",
                       );
                     }}
                   >
@@ -343,7 +343,7 @@ export function RevisionPage() {
                   onClick={() =>
                     void runWorkflow(
                       () => archiveRevision(revision.id),
-                      "Ревизия архивирована",
+                      "Версия архивирована",
                     )
                   }
                 >
@@ -359,12 +359,12 @@ export function RevisionPage() {
                 onClick={() =>
                   void runWorkflow(
                     () => cloneRevision(revision.id),
-                    "Ревизия клонирована",
+                    "Версия скопирована",
                     (updated) => navigate(`/revisions/${updated.id}`),
                   )
                 }
               >
-                Клонировать
+                Создать копию
               </Button>
             </RoleGate>
           </div>
@@ -433,7 +433,7 @@ export function RevisionPage() {
           <Card.Body className="p-0">
             {!canEdit && (
               <Alert variant="info" className="m-3">
-                Ревизия доступна только для просмотра. Изменения разрешены в
+                Версия доступна только для просмотра. Изменения разрешены в
                 черновике, а на проверке — только quality/admin.
               </Alert>
             )}

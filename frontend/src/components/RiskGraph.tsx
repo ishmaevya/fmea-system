@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import dagre from "@dagrejs/dagre";
 import {
   Background,
   Controls,
@@ -26,16 +27,37 @@ type RiskNode = Node<RiskNodeData, "risk">;
 function RiskNodeCard({ data }: NodeProps<RiskNode>) {
   return (
     <div className={`risk-node risk-node-${data.priority}`}>
-      <Handle type="target" position={Position.Left} />
+      <Handle type="target" position={Position.Top} />
       <div className="risk-node-code">{data.code}</div>
       <div className="risk-node-mode">{data.failureMode}</div>
       <div className="risk-node-rpn">RPN {data.rpn}</div>
-      <Handle type="source" position={Position.Right} />
+      <Handle type="source" position={Position.Bottom} />
     </div>
   );
 }
 
 const nodeTypes = { risk: RiskNodeCard };
+
+const NODE_WIDTH = 220;
+const NODE_HEIGHT = 110;
+
+function layoutNodes(nodes: RiskNode[], edges: Edge[]): RiskNode[] {
+  const g = new dagre.graphlib.Graph();
+  g.setDefaultEdgeLabel(() => ({}));
+  g.setGraph({ rankdir: "TB", nodesep: 50, ranksep: 80, marginx: 20, marginy: 20 });
+  nodes.forEach((node) => g.setNode(node.id, { width: NODE_WIDTH, height: NODE_HEIGHT }));
+  edges.forEach((edge) => g.setEdge(edge.source, edge.target));
+  dagre.layout(g);
+  return nodes.map((node) => {
+    const pos = g.node(node.id);
+    return {
+      ...node,
+      position: { x: pos.x - NODE_WIDTH / 2, y: pos.y - NODE_HEIGHT / 2 },
+      targetPosition: Position.Top,
+      sourcePosition: Position.Bottom,
+    };
+  });
+}
 
 interface RiskGraphProps {
   graph: RevisionGraph;
@@ -44,13 +66,10 @@ interface RiskGraphProps {
 export function RiskGraph({ graph }: RiskGraphProps) {
   const nodes = useMemo<RiskNode[]>(
     () =>
-      graph.nodes.map((node, index) => ({
+      graph.nodes.map((node) => ({
         id: String(node.id),
         type: "risk",
-        position: {
-          x: (index % 4) * 280,
-          y: Math.floor(index / 4) * 160,
-        },
+        position: { x: 0, y: 0 },
         data: {
           code: node.component_code,
           failureMode: node.failure_mode,
@@ -75,10 +94,12 @@ export function RiskGraph({ graph }: RiskGraphProps) {
     [graph.edges],
   );
 
+  const layoutedNodes = useMemo(() => layoutNodes(nodes, edges), [nodes, edges]);
+
   return (
     <div className="risk-graph">
       <ReactFlow
-        nodes={nodes}
+        nodes={layoutedNodes}
         edges={edges}
         nodeTypes={nodeTypes}
         fitView

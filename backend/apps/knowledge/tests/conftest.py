@@ -15,7 +15,7 @@ def api_client():
 @pytest.fixture
 def engineer(db):
     return User.objects.create_user(
-        email="engineer@example.com",
+        email="engineer@bmstu.ru",
         password="Pass12345!",
         role=User.Role.ENGINEER,
         full_name="Инженер",

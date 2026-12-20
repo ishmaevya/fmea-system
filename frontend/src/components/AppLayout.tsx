@@ -15,7 +15,7 @@ const roleLabels: Record<Role, string> = {
 const routeLabels: Record<string, string> = {
   "/login": "Вход",
   "/products": "Изделия",
-  "/revisions": "Ревизии",
+  "/revisions": "Версии",
   "/reports": "Отчёты",
   "/audit": "Аудит",
   "/test-llm": "Тест LLM",
@@ -52,23 +52,18 @@ export function AppLayout() {
             <Link to="/" className="home-icon" title="На главную">
               <span className="home-symbol">⌂</span>
             </Link>
-            <span className="navbar-title">FMEA System</span>
+            <span className="navbar-title">Система анализа отказов</span>
             <Navbar.Collapse id="main-nav" className="navbar-collapse">
               <Nav className="main-nav-links">
                 <Nav.Link as={Link} to="/products">
                   Изделия
                 </Nav.Link>
                 <Nav.Link as={Link} to="/revisions">
-                  Ревизии
+                  Версии
                 </Nav.Link>
                 <Nav.Link as={Link} to="/reports">
                   Отчёты
                 </Nav.Link>
-                <RoleGate roles={["engineer", "quality", "admin"]}>
-                  <Nav.Link as={Link} to="/test-llm">
-                    Тест LLM
-                  </Nav.Link>
-                </RoleGate>
                 <RoleGate roles={["admin"]}>
                   <Nav.Link as={Link} to="/audit">
                     Аудит

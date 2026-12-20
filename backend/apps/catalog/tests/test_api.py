@@ -23,12 +23,12 @@ def make_user(email: str, role: str) -> User:
 
 @pytest.fixture
 def engineer(db):
-    return make_user("engineer@example.com", User.Role.ENGINEER)
+    return make_user("engineer@bmstu.ru", User.Role.ENGINEER)
 
 
 @pytest.fixture
 def quality(db):
-    return make_user("quality@example.com", User.Role.QUALITY)
+    return make_user("quality@bmstu.ru", User.Role.QUALITY)
 
 
 @pytest.fixture

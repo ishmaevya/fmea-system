@@ -53,7 +53,7 @@ export function RevisionGraphPage() {
 
   const reload = useCallback(async () => {
     if (!Number.isFinite(revisionId)) {
-      setError("Некорректный идентификатор ревизии");
+      setError("Некорректный идентификатор версии");
       setLoading(false);
       return;
     }
@@ -153,15 +153,15 @@ export function RevisionGraphPage() {
       <Breadcrumbs
         items={[
           { label: "Главная", path: "/" },
-          { label: "Ревизии", path: "/revisions" },
-          { label: `Ревизия ${revision.version}`, path: `/revisions/${revision.id}` },
+          { label: "Версии", path: "/revisions" },
+          { label: `Версия ${revision.version}`, path: `/revisions/${revision.id}` },
           { label: "Граф связей" },
         ]}
       />
 
       <div className="d-flex justify-content-between align-items-start mb-4">
         <div>
-          <h1 className="page-title">Граф связей ревизии {revision.version}</h1>
+          <h1 className="page-title">Граф связей версии {revision.version}</h1>
           <div className="d-flex align-items-center gap-2 flex-wrap">
             <RevisionStatusBadge status={revision.status} />
             <span className="page-subtitle">
@@ -171,7 +171,7 @@ export function RevisionGraphPage() {
           </div>
         </div>
         <Link to={`/revisions/${revision.id}`} className="fmea-button">
-          К ревизии
+          К версии
         </Link>
       </div>
 
@@ -314,10 +314,27 @@ export function RevisionGraphPage() {
               </div>
               {graph.nodes.length === 0 ? (
                 <Alert variant="light" className="m-0">
-                  Добавьте пункты FMEA в ревизии, чтобы построить граф.
+                  Добавьте пункты FMEA в версии, чтобы построить граф.
                 </Alert>
               ) : (
-                <RiskGraph graph={graph} />
+                <>
+                  <RiskGraph graph={graph} />
+                  <div className="risk-graph-legend mt-3" aria-label="Легенда графа">
+                    <div className="risk-graph-legend-group">
+                      <span className="risk-graph-legend-title">Приоритет (RPN):</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-low" />Низкий &lt; 51</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-medium" />Средний 51–125</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-high" />Высокий 126–249</span>
+                      <span className="risk-graph-legend-item"><i className="legend-swatch legend-priority-critical" />Критический ≥ 250</span>
+                    </div>
+                    <div className="risk-graph-legend-group">
+                      <span className="risk-graph-legend-title">Связь:</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-causes" />Вызывает</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-affects" />Влияет</span>
+                      <span className="risk-graph-legend-item"><i className="legend-line legend-edge-mitigates" />Снижает риск</span>
+                    </div>
+                  </div>
+                </>
               )}
             </Card.Body>
           </Card>

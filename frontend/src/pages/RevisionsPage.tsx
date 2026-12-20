@@ -68,9 +68,9 @@ export function RevisionsPage() {
     <div className="revisions-page">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <div>
-          <h1 className="page-title">FMEA-ревизии</h1>
+          <h1 className="page-title">Версии анализа рисков</h1>
           <p className="page-subtitle">
-            Версии анализа рисков и статусы согласования
+            Статусы согласования
           </p>
         </div>
         <Link to="/products" className="fmea-button">
@@ -140,14 +140,14 @@ export function RevisionsPage() {
         />
       )}
 
-      {loading && !data && <LoadingPanel label="Загрузка ревизий..." />}
+      {loading && !data && <LoadingPanel label="Загрузка версий..." />}
 
       {!loading && !error && data && (
         <Card className="table-panel">
           <Card.Body className="p-0">
             {data.results.length === 0 ? (
               <Alert variant="light" className="m-4 mb-0">
-                Ревизии не найдены.
+                Версии не найдены.
               </Alert>
             ) : (
               <Table responsive hover className="mb-0 align-middle">
@@ -160,7 +160,7 @@ export function RevisionsPage() {
                     <th className="text-center">Пункты</th>
                     <th className="text-center">Связи</th>
                     <th>Создана</th>
-                    <th className="text-end">Действия</th>
+                    <th className="text-end" aria-label="Действия" />
                   </tr>
                 </thead>
                 <tbody>
