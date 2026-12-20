@@ -108,4 +108,80 @@ describe("buildLlmPromptMessages", () => {
     expect(system).toContain("must directly fix the stated failure_cause");
     expect(system).toContain("consequence for the patient, operator, or therapy");
   });
+
+  it("gives defibrillator electrode and energy hints", () => {
+    const pads = userPrompt(
+      makeInput({
+        product_code: "DEFIB-001",
+        product_name: "Дефибриллятор-монитор",
+        component_code: "PADS",
+        component_name: "Электроды дефибрилляции",
+        component_type: "Терапевтический контур",
+      }),
+    );
+    const highVoltage = userPrompt(
+      makeInput({
+        product_code: "DEFIB-001",
+        product_name: "Дефибриллятор-монитор",
+        component_code: "HV",
+        component_name: "Высоковольтный модуль и контур разряда",
+        component_type: "Терапевтический контур",
+      }),
+    );
+
+    expect(pads).toContain("импеданс");
+    expect(pads).not.toContain("датчика температуры");
+    expect(highVoltage).toContain("энергия разряда");
+    expect(highVoltage).toContain("конденсатора");
+  });
+
+  it("gives pulse oximeter saturation and alarm hints", () => {
+    const sensor = userPrompt(
+      makeInput({
+        product_code: "PULSE-001",
+        product_name: "Пульсоксиметр",
+        component_code: "SENSOR",
+        component_name: "Датчик SpO2",
+        component_type: "Интерфейс пациента",
+      }),
+    );
+    const alarm = userPrompt(
+      makeInput({
+        product_code: "PULSE-001",
+        product_name: "Пульсоксиметр",
+        component_code: "ALARM",
+        component_name: "Панель управления и звуковая сигнализация",
+        component_type: "Сигнализация",
+      }),
+    );
+
+    expect(sensor).toContain("перфузи");
+    expect(sensor).toContain("засветк");
+    expect(alarm).toContain("ложная тревога");
+  });
+
+  it("gives respiratory gas and humidification hints", () => {
+    const flow = userPrompt(
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "FLOW",
+        component_name: "Генератор потока и клапан давления",
+        component_type: "Контур подачи",
+      }),
+    );
+    const humidifier = userPrompt(
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "HUM",
+        component_name: "Модуль подогрева и увлажнения",
+        component_type: "Контур пациента",
+      }),
+    );
+
+    expect(flow).toContain("давления");
+    expect(flow).toContain("конденсата");
+    expect(humidifier).toContain("недостаточное увлажнение");
+  });
 });

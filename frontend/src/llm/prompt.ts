@@ -90,7 +90,7 @@ const COMPONENT_FAILURE_HINTS: Array<{ pattern: RegExp; hints: string }> = [
       "трещина или разрушение стенки; износ уплотнения; разгерметизация соединения; накипь или биоплёнка; деформация при нагреве; перелив или неправильная установка; повреждение tubing",
   },
   {
-    pattern: /(circuit|контур|tubing|трубк)/i,
+    pattern: /(circuit|контур(?! разряд)|tubing|трубк)/i,
     hints:
       "негерметичность или разъединение коннекторов; перегиб или пережатие; обструкция; конденсат или водяная пробка; отказ нагревательного провода; падение давления; контаминация",
   },
@@ -103,6 +103,51 @@ const COMPONENT_FAILURE_HINTS: Array<{ pattern: RegExp; hints: string }> = [
     pattern: /(autofill|автозаполн|water supply|подача воды)/i,
     hints:
       "засорение или обструкция патрубка; отказ клапана подачи; утечка; неправильный уровень воды; отказ датчика уровня; заклинивание насоса; воздушная пробка",
+  },
+  {
+    pattern: /(batt|аккумулятор|батаре|charge|заряд|питани)/i,
+    hints:
+      "деградация ячеек и падение ёмкости; отказ цепи заряда; перегрев во время зарядки; самопроизвольный разряд; окисление контактов; отказ контроля питания",
+  },
+  {
+    pattern: /(pads?|electrode|электрод|impedance|импеданс)/i,
+    hints:
+      "сухой или загрязнённый контакт; смещение накладного электрода; недостаточное прижатие; старение проводящего геля; неверная укладка; высокий импеданс контакта",
+  },
+  {
+    pattern: /(high voltage|capacitor|discharge|defibril|шок|импульс|энерг|разряд|высоковольт|конденсатор)/i,
+    hints:
+      "недостаточная энергия разряда; пробой конденсатора; сбой высоковольтного ключа; искажение формы импульса; утечка накопителя; сбой формообразователя",
+  },
+  {
+    pattern: /(ecg|ekg|electrocardio|ритм)/i,
+    hints:
+      "помехи и артефакты сигнала; обрыв кабеля или отказ усилителя; сбой алгоритма анализа ритма; ложное распознавание; потеря сигнала",
+  },
+  {
+    pattern: /(spo2|oximetr|перфузи|насыщен|сатурац|пульсоксим)/i,
+    hints:
+      "занижение показаний при плохом контакте; завышение при засветке; ошибка при низкой перфузии; артефакт движения; отказ калибровки оптического канала",
+  },
+  {
+    pattern: /(alarm|сигнализац|audible|звуков|beep|prompt)/i,
+    hints:
+      "отказ звукового излучателя или усилителя; отсутствие оповещения; ложная тревога из-за неверных порогов; сбой цепи управления сигнализацией",
+  },
+  {
+    pattern: /(display|screen|дисплей|экран|индикац)/i,
+    hints:
+      "отказ матрицы или подсветки; искажение изображения; зависание отображения; отказ контроллера индикации",
+  },
+  {
+    pattern: /(gas line|газов|mixture|смес|pressure|давлен|condens|конденсат|flow|поток)/i,
+    hints:
+      "перегиб или засорение газовой линии; утечка в соединениях; отклонение давления; водяная пробка из конденсата; неверное соотношение смеси",
+  },
+  {
+    pattern: /(humid|увлажн|condens|конденсат)/i,
+    hints:
+      "недостаточное увлажнение; перелив или неправильная установка камеры; загрязнение воды; отказ подачи; скопление конденсата в контуре",
   },
 ];
 
@@ -188,6 +233,9 @@ export function buildLlmPromptMessages(
     "Do not repeat a failure_mode or use another card's cause as a failure_mode.",
     "Every card must use a different root-cause category: electrical, electronic/software, mechanical, thermal, or alarm/indication. Do not output two cards with the same cause mechanism.",
     "Only propose failures for THIS component and its direct function. Do not propose failures of other subsystems: no fan faults for a cable, no thermostat faults for a housing, no pump faults for a bracket, no display faults for a thermostat.",
+    "For a defibrillator, keep the high-voltage discharge circuit, capacitor, electrode pads, ECG leads, display, audio prompts and battery charging as separate components.",
+    "For a pulse oximeter, keep the SpO2 sensor, signal processing, display, alarm, cable and power supply as separate components.",
+    "For a respiratory support device, keep the gas mixture, flow and pressure, humidification, heater and patient circuit as separate components.",
     "Each card must describe exactly one failure of the current component. Do not combine two sibling components in one card.",
     "For a control unit, do not make connector damage the default cause. Prefer the power supply, relay or switch, PCB, firmware, speaker or alarm circuit, or display and indication; name a connector only when the card is specifically about an internal connector.",
     "For a control unit, do not output more than one card about firmware or software. The remaining cards must cover different mechanisms: power supply, relay or power switch, speaker or alarm circuit, display or indication, or PCB traces and solder joints.",

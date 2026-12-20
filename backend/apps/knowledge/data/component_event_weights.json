@@ -136,5 +136,189 @@
     "Disconnection",
     "Detachment of Device or Device Component",
     "Electrical Failure"
+  ],
+  "MIX": [
+    "Gas/Air Leak",
+    "Leak/Splash",
+    "Pressure Problem",
+    "Increase in Pressure",
+    "Decrease in Pressure"
+  ],
+  "FLOW": [
+    "Pressure Problem",
+    "Increase in Pressure",
+    "Decrease in Pressure",
+    "No Flow",
+    "Circuit Failure",
+    "Restricted Flow rate",
+    "Output, high",
+    "Output, low"
+  ],
+  "HUM": [
+    "Temperature Problem",
+    "Overheating of Device",
+    "Insufficient Heating",
+    "Heat",
+    "Leak/Splash",
+    "Foreign material",
+    "Contamination /Decontamination Problem",
+    "Melted"
+  ],
+  "HEAT": [
+    "Temperature Problem",
+    "Overheating of Device",
+    "Excessive Heating",
+    "Insufficient Heating",
+    "Heat",
+    "Melted"
+  ],
+  "PAT": [
+    "Leak/Splash",
+    "Disconnection",
+    "Circuit Failure",
+    "Hole In Material",
+    "Gas/Air Leak",
+    "Detachment of Device or Device Component"
+  ],
+  "GAS": [
+    "Gas/Air Leak",
+    "Leak/Splash",
+    "Disconnection",
+    "Circuit Failure"
+  ],
+  "O2S": [
+    "Output, high",
+    "Output, low",
+    "Device Alarm System",
+    "Failure to Read Input Signal"
+  ],
+  "PWR": [
+    "Loss of Power",
+    "Failure to Power Up",
+    "Power Problem",
+    "Unexpected Shutdown",
+    "Battery Problem",
+    "Low Battery",
+    "Electrical /Electronic Property Problem"
+  ],
+  "CTRL": [
+    "Device Alarm System",
+    "Alarm, audible",
+    "Device Displays Incorrect Message",
+    "Operating System Becomes Nonfunctional",
+    "Design/structure problem",
+    "Degraded"
+  ],
+  "BODY": [
+    "Break",
+    "Component(s), broken",
+    "Device Damaged Prior to Use",
+    "Structural Problem",
+    "Fire",
+    "Degraded",
+    "Replace"
+  ],
+  "BATT": [
+    "Loss of Power",
+    "Battery Problem",
+    "Low Battery",
+    "Premature Discharge of Battery",
+    "Failure to Charge",
+    "Power Problem"
+  ],
+  "CHARGE": [
+    "Failure to Charge",
+    "Battery Problem",
+    "Low Battery",
+    "Loss of Power",
+    "Delayed Charge Time"
+  ],
+  "HV": [
+    "Defibrillation/Stimulation Problem",
+    "Failure to Convert Rhythm",
+    "Failure to Discharge",
+    "Inappropriate/Inadequate Shock/Stimulation",
+    "Pacing Problem"
+  ],
+  "CAP": [
+    "Failure to Charge",
+    "Failure to Discharge",
+    "Defibrillation/Stimulation Problem",
+    "Premature Discharge of Battery"
+  ],
+  "PADS": [
+    "High impedance",
+    "Impedance Problem",
+    "Over-Sensing",
+    "Failure to Convert Rhythm"
+  ],
+  "ECG": [
+    "Failure to Read Input Signal",
+    "Signal Artifact/Noise",
+    "Over-Sensing",
+    "Capturing Problem",
+    "Device Displays Incorrect Message"
+  ],
+  "LEADS": [
+    "Failure to Read Input Signal",
+    "Signal Artifact/Noise",
+    "Detachment Of Device Component",
+    "Loose or Intermittent Connection",
+    "Break"
+  ],
+  "UI": [
+    "Device Displays Incorrect Message",
+    "Self-Activation or Keying",
+    "Application Interface Becomes Non-Functional Or Program Exits Abnormally",
+    "No Display/Image",
+    "Erratic or Intermittent Display"
+  ],
+  "AUDIO": [
+    "False Alarm",
+    "No Audible Alarm",
+    "Device Alarm System",
+    "Alarm, audible",
+    "No Audible Prompt/Feedback"
+  ],
+  "PRINT": [
+    "Device Displays Incorrect Message",
+    "Documentation Problem"
+  ],
+  "MOD": [
+    "No Display/Image",
+    "Erratic or Intermittent Display",
+    "Device Displays Incorrect Message"
+  ],
+  "ALG": [
+    "High Readings",
+    "Low Readings",
+    "False Reading From Device Non-Compliance",
+    "Failure to Read Input Signal",
+    "Signal Artifact/Noise"
+  ],
+  "SENSOR": [
+    "High Readings",
+    "Low Readings",
+    "False Reading From Device Non-Compliance",
+    "Failure to Read Input Signal",
+    "Device Alarm System"
+  ],
+  "CABLE": [
+    "Detachment Of Device Component",
+    "Loose or Intermittent Connection",
+    "Disconnection",
+    "Break"
+  ],
+  "ALARM": [
+    "No Audible Alarm",
+    "Device Alarm System",
+    "Alarm, audible",
+    "No Audible Prompt/Feedback",
+    "False Alarm"
+  ],
+  "USB": [
+    "Incomplete or Inadequate Connection",
+    "Loose or Intermittent Connection",
+    "Data Transfer Problem"
   ]
 }
