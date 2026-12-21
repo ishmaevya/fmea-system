@@ -22,7 +22,7 @@
   "FLOW": ["flow", "airflow", "obstruction", "blockage", "pressure", "cpap", "valve", "volume", "flow generator", "blower"],
   "HUM": ["humidification", "humidifier", "humidity", "heater", "heating", "water chamber", "condensate", "temperature", "overheat", "water"],
   "HEAT": ["heat", "heater", "heating element", "insufficient heating", "overheat", "overheating", "temperature"],
-  "PAT": ["breathing circuit", "circuit", "tubing", "cannula", "nasal cannula", "connector", "detachment", "leak", "splash", "patient interface"],
+  "PAT": ["cannula", "nasal cannula", "patient interface", "mask", "tubing", "connector", "detachment", "disconnection", "kink", "obstruction"],
   "GAS": ["gas", "gas line", "airflow", "connection", "disconnection", "blend"],
   "O2S": ["oxygen sensor", "oxygen", "o2", "sensor", "reading"],
   "PWR": ["power", "battery", "battery depletion", "charge", "charging", "power cable", "mains cable"],
