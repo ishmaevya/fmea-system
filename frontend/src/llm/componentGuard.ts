@@ -94,7 +94,7 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
   {
     code: "PAT",
     pattern:
-      /(контур пациента|канюл|пациентск|маск|cannula|patient circuit|patient interface|mask)/i,
+      /(контур(?:а|е|у|ом)?\s+пациент|пациентск\w*\s+контур|канюл|маск|cannula|patient circuit|patient interface|mask)/i,
   },
   {
     code: "BATT",
@@ -165,12 +165,19 @@ export function filterSuggestionsForComponent(
     );
 
     if (foreign) {
-      console.warn(
-        "[WebLLM] dropped sibling-component suggestion",
-        suggestion.failure_mode,
-        { selected: selected.code, foreign: foreign.code },
-      );
-      return false;
+      const isPatientCircuitOverlap =
+        selected.code === "PAT" &&
+        foreign.code === "CIRCUIT" &&
+        selected.pattern.test(text);
+
+      if (!isPatientCircuitOverlap) {
+        console.warn(
+          "[WebLLM] dropped sibling-component suggestion",
+          suggestion.failure_mode,
+          { selected: selected.code, foreign: foreign.code },
+        );
+        return false;
+      }
     }
 
     return true;

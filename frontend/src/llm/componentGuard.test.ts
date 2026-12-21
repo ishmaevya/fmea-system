@@ -83,6 +83,28 @@ describe("filterSuggestionsForComponent", () => {
     expect(filtered).toHaveLength(1);
   });
 
+  it("keeps a patient-circuit obstruction card for PAT", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Перегиб или обструкция контура",
+        "Перегиб или обструкция контура пациента может быть вызвана механическим воздействием на контур.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "PAT",
+        component_name: "Контур пациента и канюля",
+        component_type: "Расходный контур",
+      }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
   it("keeps a power-supply card for a control unit", () => {
     const suggestions = [
       makeSuggestion(
