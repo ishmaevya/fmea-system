@@ -148,21 +148,25 @@
     "Pressure Problem",
     "Increase in Pressure",
     "Decrease in Pressure",
-    "No Flow",
-    "Circuit Failure",
     "Restricted Flow rate",
+    "Obstruction of Flow",
+    "No Flow",
     "Output, high",
-    "Output, low"
+    "Output, low",
+    "Circuit Failure",
+    "Adverse Event Without Identified Device or Use Problem"
   ],
   "HUM": [
-    "Temperature Problem",
     "Overheating of Device",
     "Insufficient Heating",
+    "Temperature Problem",
     "Heat",
+    "Melted",
+    "Fluid in Device",
     "Leak/Splash",
-    "Foreign material",
+    "Gas/Air Leak",
     "Contamination /Decontamination Problem",
-    "Melted"
+    "Foreign material"
   ],
   "HEAT": [
     "Temperature Problem",
@@ -173,12 +177,14 @@
     "Melted"
   ],
   "PAT": [
-    "Leak/Splash",
+    "Detachment of Device or Device Component",
     "Disconnection",
+    "Obstruction of Flow",
+    "Leak/Splash",
+    "Gas/Air Leak",
     "Circuit Failure",
     "Hole In Material",
-    "Gas/Air Leak",
-    "Detachment of Device or Device Component"
+    "Kinked"
   ],
   "GAS": [
     "Gas/Air Leak",

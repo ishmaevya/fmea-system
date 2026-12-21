@@ -95,6 +95,21 @@ const COMPONENT_FAILURE_HINTS: Array<{ pattern: RegExp; hints: string }> = [
       "негерметичность или разъединение коннекторов; перегиб или пережатие; обструкция; конденсат или водяная пробка; отказ нагревательного провода; падение давления; контаминация",
   },
   {
+    pattern: /(flow|поток|давлен|клапан|blower|генератор потока)/i,
+    hints:
+      "ограничение потока из-за обструкции; утечка через клапан/седло; заклинивание затвора; нестабильное давление; отказ привода клапана; износ уплотнения; неверная подача объёма",
+  },
+  {
+    pattern: /(humid|увлажн|chamber|камера увлажн)/i,
+    hints:
+      "недостаточное увлажнение; перегрев нагревателя камеры; отказ датчика температуры; перелив или утечка воды; скопление конденсата; загрязнение/накипь камеры",
+  },
+  {
+    pattern: /(cannula|канюл|patient circuit|контур пациента|маск)/i,
+    hints:
+      "разъединение канюли/коннектора; перегиб или обструкция контура; утечка в месте соединения; смещение или спадение канюли; скопление конденсата в контуре пациента",
+  },
+  {
     pattern: /(bracket|кронштейн|креплен|mount|fastener)/i,
     hints:
       "деформация или изгиб; трещина; ослабление крепежа; коррозия; усталость материала; вибрация; перегрузка; неверный момент затяжки; отрыв крепления",
@@ -236,11 +251,13 @@ export function buildLlmPromptMessages(
     "For a defibrillator, keep the high-voltage discharge circuit, capacitor, electrode pads, ECG leads, display, audio prompts and battery charging as separate components.",
     "For a pulse oximeter, keep the SpO2 sensor, signal processing, display, alarm, cable and power supply as separate components.",
     "For a respiratory support device, keep the gas mixture, flow and pressure, humidification, heater and patient circuit as separate components.",
+    "For a respiratory support device: FLOW means generator/valve/pressure delivery (not patient tubing); HUM means heater/humidification chamber/water heating (not tubing disconnection); PAT means patient circuit/cannula/mask/connectors at patient side.",
     "Each card must describe exactly one failure of the current component. Do not combine two sibling components in one card.",
     "For a control unit, do not make connector damage the default cause. Prefer the power supply, relay or switch, PCB, firmware, speaker or alarm circuit, or display and indication; name a connector only when the card is specifically about an internal connector.",
     "For a control unit, do not output more than one card about firmware or software. The remaining cards must cover different mechanisms: power supply, relay or power switch, speaker or alarm circuit, display or indication, or PCB traces and solder joints.",
     "failure_cause must fully explain the mechanism and must not end with dangling words such as 'вызванные', 'приводящие', 'которые', 'из-за', 'что', 'при', 'для', 'и', 'или'.",
     "Use failure_effect as a direct consequence of failure_cause for THIS component. State the consequence for the patient, operator, or therapy, not just repeated component damage, and do not copy another card's failure_mode.",
+    "failure_effect is mandatory and must be a concrete consequence such as loss of therapy, false alarm, no alarm, insufficient humidification, patient burn risk, or incorrect SpO2 reading. Never leave it empty and never write that it is not specified.",
     "failure_effect must stay logically consistent with failure_cause: a cause that increases temperature must not produce an underheating effect, and a leak must not produce a pressure increase.",
     "Do not propose physically impossible failures for this component.",
     "recommended_action must name a concrete action for THIS component: inspect, replace, adjust, clean, calibrate, tighten, test, or repair. Avoid vague actions like 'провести контроль', 'провести диагностику', 'обеспечить качество'.",

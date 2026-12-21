@@ -81,6 +81,33 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
     code: "TEST_CONN",
     pattern: /(тестовый разъем|test connector|service port)/i,
   },
+  {
+    code: "FLOW",
+    pattern:
+      /(генератор потока|поток|давлен|клапан|flow|pressure|valve|blower|турбин)/i,
+  },
+  {
+    code: "HUM",
+    pattern:
+      /(увлажн|нагрев|подогрев|влагоотдел|конденсат|humidif|heater|humidity|condensat)/i,
+  },
+  {
+    code: "PAT",
+    pattern:
+      /(контур пациента|канюл|пациентск|маск|cannula|patient circuit|patient interface|mask)/i,
+  },
+  {
+    code: "BATT",
+    pattern: /(аккумулятор|батаре|battery)/i,
+  },
+  {
+    code: "ALARM",
+    pattern: /(сигнализац|звуков|alarm|audible|beep|buzzer)/i,
+  },
+  {
+    code: "SENSOR",
+    pattern: /(датчик|сенсор|spo2|пульсоксим|oximeter|probe)/i,
+  },
 ];
 
 function findComponentFamily(input: LlmSuggestionInput): ComponentFamily | null {
@@ -106,17 +133,21 @@ function findComponentFamily(input: LlmSuggestionInput): ComponentFamily | null 
   );
 }
 
+function isGenericEffect(effect: string): boolean {
+  return /(не указано моделью|не указано|последствие не указано)/i.test(effect.trim());
+}
+
 export function filterSuggestionsForComponent(
   suggestions: LlmSuggestion[],
   input: LlmSuggestionInput,
 ): LlmSuggestion[] {
   const selected = findComponentFamily(input);
 
-  if (!selected) {
-    return suggestions;
-  }
+  const componentFiltered = suggestions.filter((suggestion) => {
+    if (!selected) {
+      return true;
+    }
 
-  return suggestions.filter((suggestion) => {
     const text = `${suggestion.failure_mode} ${suggestion.failure_cause}`;
 
     if (selected.pattern.test(text)) {
@@ -144,4 +175,19 @@ export function filterSuggestionsForComponent(
 
     return true;
   });
+
+  const nonGeneric = componentFiltered.filter((suggestion) => {
+    if (isGenericEffect(suggestion.failure_effect)) {
+      console.warn(
+        "[WebLLM] dropped suggestion with generic effect",
+        suggestion.failure_mode,
+      );
+      return false;
+    }
+    return true;
+  });
+
+  // Prefer complete cards, but don't leave the user with an empty result when
+  // the model produced otherwise-valid suggestions with missing effects.
+  return nonGeneric.length > 0 ? nonGeneric : componentFiltered;
 }
