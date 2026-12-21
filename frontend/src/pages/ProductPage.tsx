@@ -109,7 +109,6 @@ export function ProductPage() {
     product: productId,
     variant: null,
     version: "",
-    change_reason: "",
     based_on: null,
   });
   const [revisionError, setRevisionError] = useState("");
@@ -231,7 +230,6 @@ export function ProductPage() {
       product: productId,
       variant: null,
       version: "",
-      change_reason: "",
       based_on: null,
     });
     setRevisionError("");
@@ -247,7 +245,6 @@ export function ProductPage() {
       const created = await createRevision({
         product: productId,
         version: revisionForm.version?.trim() || undefined,
-        change_reason: revisionForm.change_reason?.trim() || undefined,
         variant: revisionForm.variant || null,
         based_on: revisionForm.based_on || null,
       });
@@ -755,20 +752,6 @@ export function ProductPage() {
                     </option>
                   ))}
                 </Form.Select>
-              </Col>
-              <Col xs={12}>
-                <Form.Label>Причина изменения</Form.Label>
-                <Form.Control
-                  as="textarea"
-                  rows={3}
-                  value={revisionForm.change_reason ?? ""}
-                  onChange={(event) =>
-                    setRevisionForm({
-                      ...revisionForm,
-                      change_reason: event.target.value,
-                    })
-                  }
-                />
               </Col>
               <Col xs={12}>
                 <Form.Label>Основана на версии</Form.Label>

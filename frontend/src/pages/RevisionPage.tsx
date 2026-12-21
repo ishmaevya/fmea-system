@@ -384,10 +384,7 @@ export function RevisionPage() {
               <div className="text-secondary small">Исполнение</div>
               <div>{revision.variant_code ?? "Без исполнения"}</div>
             </Col>
-            <Col xs={12}>
-              <div className="text-secondary small">Причина изменения</div>
-              <div>{revision.change_reason || "—"}</div>
-            </Col>
+
             {revision.approved_by_email && (
               <Col xs={12} md={6}>
                 <div className="text-secondary small">Утвердил</div>

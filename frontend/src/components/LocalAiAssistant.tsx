@@ -361,9 +361,6 @@ export function LocalAiAssistant({
         <div className="d-flex justify-content-between align-items-start gap-3 mb-3">
           <div>
             <h2 className="home-section-title mb-0">Ассистент анализа отказов</h2>
-            <div className="small text-muted">
-              Локальная модель · RAG по инцидентам FDA MAUDE · данные не покидают машину
-            </div>
           </div>
           <Badge bg={engineLoaded ? "success" : "secondary"}>
             {engineLoaded ? "Модель загружена" : "Модель не загружена"}
