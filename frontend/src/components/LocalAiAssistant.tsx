@@ -422,7 +422,7 @@ export function LocalAiAssistant({
         </Row>
 
         <div className="d-flex flex-wrap gap-2 mb-3">
-          <Button variant="outline-secondary" size="sm" onClick={() => void handleCheckWebGpu()} disabled={checkingWebGpu}>
+          <Button className="fmea-button fmea-button-blue" size="sm" onClick={() => void handleCheckWebGpu()} disabled={checkingWebGpu}>
             {checkingWebGpu ? "Проверка..." : "Проверить WebGPU"}
           </Button>
           <Button className="fmea-button fmea-button-blue" size="sm" onClick={() => void handleLoadModel()} disabled={loadingModel || generating || busySuggestionId !== null}>
@@ -431,10 +431,10 @@ export function LocalAiAssistant({
           <Button variant="outline-danger" size="sm" onClick={() => void handleCancelLoad()} disabled={!loadingModel && !generating}>
             Отменить загрузку
           </Button>
-          <Button variant="success" size="sm" onClick={() => void handleGenerate()} disabled={!canEdit || loadingModel || generating || !componentId || busySuggestionId !== null}>
+          <Button className="fmea-button fmea-button-blue" size="sm" onClick={() => void handleGenerate()} disabled={!canEdit || loadingModel || generating || !componentId || busySuggestionId !== null}>
             {generating ? "Генерация..." : "Сгенерировать локально"}
           </Button>
-          <Button variant="outline-secondary" size="sm" onClick={handleCancelGeneration} disabled={!generating}>
+          <Button variant="outline-danger" size="sm" onClick={handleCancelGeneration} disabled={!generating}>
             Отменить генерацию
           </Button>
         </div>
