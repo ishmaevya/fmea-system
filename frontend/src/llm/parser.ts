@@ -458,6 +458,7 @@ function normalizeSuggestion(
     "failureCause",
     "cause",
     "root_cause",
+    "transitional_cause",
   ]);
   const failureEffect = firstString(value, [
     "failure_effect",
@@ -543,6 +544,72 @@ function extractBalancedJson(
   return null;
 }
 
+// A small model sometimes emits JavaScript-object-style JSON: unquoted keys
+// ("transitional_cause: ...", "severity: 8") or trailing commas. Repair those
+// outside string literals so one malformed response doesn't discard all cards.
+function repairJsonSlice(slice: string): string {
+  let result = "";
+  let isInsideString = false;
+  let isEscaped = false;
+
+  for (let index = 0; index < slice.length; index += 1) {
+    const character = slice[index];
+
+    if (isInsideString) {
+      result += character;
+
+      if (isEscaped) {
+        isEscaped = false;
+      } else if (character === "\\") {
+        isEscaped = true;
+      } else if (character === '"') {
+        isInsideString = false;
+      }
+
+      continue;
+    }
+
+    if (character === '"') {
+      isInsideString = true;
+      result += character;
+      continue;
+    }
+
+    if (character === "{" || character === ",") {
+      const tail = slice.slice(index);
+      const keyMatch = /^([{,]\s*)([A-Za-z_][A-Za-z0-9_]*)(\s*:)/.exec(tail);
+
+      if (keyMatch) {
+        result += `${keyMatch[1]}"${keyMatch[2]}"${keyMatch[3]}`;
+        index += keyMatch[0].length - 1;
+        continue;
+      }
+
+      if (character === ",") {
+        const trailingMatch = /^,\s*([}\]])/.exec(tail);
+
+        if (trailingMatch) {
+          result += trailingMatch[1];
+          index += trailingMatch[0].length - 1;
+          continue;
+        }
+      }
+    }
+
+    result += character;
+  }
+
+  return result;
+}
+
+function parseJsonSlice(slice: string): unknown {
+  try {
+    return JSON.parse(slice);
+  } catch {
+    return JSON.parse(repairJsonSlice(slice));
+  }
+}
+
 function parseJsonCandidates(text: string): unknown[] {
   const candidates: unknown[] = [];
   const starts = text.matchAll(/[[{]/g);
@@ -559,7 +626,7 @@ function parseJsonCandidates(text: string): unknown[] {
     }
 
     try {
-      candidates.push(JSON.parse(jsonSlice));
+      candidates.push(parseJsonSlice(jsonSlice));
     } catch {
       continue;
     }
@@ -573,8 +640,19 @@ function getSuggestionArray(value: unknown): unknown[] | null {
     return value;
   }
 
-  if (isRecord(value) && Array.isArray(value.suggestions)) {
-    return value.suggestions;
+  if (isRecord(value)) {
+    if (Array.isArray(value.suggestions)) {
+      return value.suggestions;
+    }
+
+    // Salvage individual complete card objects when the outer array is cut off.
+    if (
+      typeof value.failure_mode === "string" ||
+      typeof value.failureMode === "string" ||
+      typeof value.mode === "string"
+    ) {
+      return [value];
+    }
   }
 
   return null;

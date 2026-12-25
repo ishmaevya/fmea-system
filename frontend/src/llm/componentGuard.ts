@@ -4,7 +4,21 @@ import type { LlmSuggestionInput } from "./prompt";
 interface ComponentFamily {
   code: string;
   pattern: RegExp;
+  // Optional positive domain requirement for components whose valid failures
+  // are narrow (a battery card must actually discuss the battery, not noise).
+  requiredContext?: RegExp;
+  // For narrow families, the failure_mode itself must name the domain so a
+  // foreign symptom with a coincidental cause word cannot slip through.
+  modeOnlyContext?: boolean;
 }
+
+// A patient-side circuit card can legitimately mention pressure drop without
+// naming the generator/valve that normally owns that wording. Reject it only
+// when the mode/cause clearly belongs to the flow generator instead.
+const PATIENT_CIRCUIT_CONTEXT =
+  /(контур|трубк|шланг|канюл|маск|пациент|разъедин|разгерметич|перегиб|обструкц|утечк|конденсат|соединен)/i;
+const FLOW_GENERATOR_TERMS =
+  /(генератор потока|клапан|привод|турбин|нагнетат|смесител|подач[аиуе]\s+(?:газа|объёма)|давлен(?:ие|ия)?\s+cpap)/i;
 
 // The prompt already forbids sibling-component failures, but a small model
 // still occasionally returns a card for a neighbouring part (e.g. a filter
@@ -90,6 +104,9 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
     code: "HUM",
     pattern:
       /(увлажн|нагрев|подогрев|влагоотдел|конденсат|humidif|heater|humidity|condensat)/i,
+    requiredContext:
+      /(увлажн|влажност|нагрев|подогрев|камер|вод[аыуе]|конденсат|перелив|температур|термостат|накипь|испар)/i,
+    modeOnlyContext: true,
   },
   {
     code: "PAT",
@@ -99,14 +116,22 @@ const COMPONENT_FAMILIES: ComponentFamily[] = [
   {
     code: "BATT",
     pattern: /(аккумулятор|батаре|battery)/i,
+    requiredContext:
+      /(аккумулятор|батаре|ячеек|ячейк|заряд|разряд|ёмкост|емкост|контакт|питани)/i,
+    modeOnlyContext: true,
   },
   {
     code: "ALARM",
     pattern: /(сигнализац|звуков|alarm|audible|beep|buzzer)/i,
+    requiredContext:
+      /(сигнализац|звуков|звук|динамик|зуммер|излучател|усилител|тревог|оповещен|порог|индикац|панел|кнопк)/i,
+    modeOnlyContext: true,
   },
   {
     code: "SENSOR",
     pattern: /(датчик|сенсор|spo2|пульсоксим|oximeter|probe)/i,
+    requiredContext:
+      /(датчик|сенсор|spo2|пульсоксим|оксиметр|оптич|излучени|приемник|фотодиод|пальц|перфуз|калибров)/i,
   },
 ];
 
@@ -158,23 +183,29 @@ export function filterSuggestionsForComponent(
     // (a firmware bug that misregulates ventilation is still a control-unit
     // card). The foreign component must be the subject of the card, so check
     // the failure mode only.
-    const foreign = COMPONENT_FAMILIES.find(
+    const foreign = COMPONENT_FAMILIES.filter(
       (family) =>
         family.code !== selected.code &&
         family.pattern.test(suggestion.failure_mode),
     );
 
-    if (foreign) {
+    if (foreign.length > 0) {
       const isPatientCircuitOverlap =
         selected.code === "PAT" &&
-        foreign.code === "CIRCUIT" &&
-        selected.pattern.test(text);
+        foreign.some(
+          (family) => family.code === "CIRCUIT" || family.code === "FLOW",
+        ) &&
+        PATIENT_CIRCUIT_CONTEXT.test(text) &&
+        !FLOW_GENERATOR_TERMS.test(text);
 
       if (!isPatientCircuitOverlap) {
         console.warn(
           "[WebLLM] dropped sibling-component suggestion",
           suggestion.failure_mode,
-          { selected: selected.code, foreign: foreign.code },
+          {
+            selected: selected.code,
+            foreign: foreign.map((family) => family.code).join(","),
+          },
         );
         return false;
       }
@@ -183,7 +214,26 @@ export function filterSuggestionsForComponent(
     return true;
   });
 
-  const nonGeneric = componentFiltered.filter((suggestion) => {
+  const domainFiltered = componentFiltered.filter((suggestion) => {
+    if (!selected?.requiredContext) {
+      return true;
+    }
+
+    const text = selected.modeOnlyContext
+      ? suggestion.failure_mode
+      : `${suggestion.failure_mode} ${suggestion.failure_cause}`;
+
+    if (selected.requiredContext.test(text)) {
+      return true;
+    }
+
+    console.warn("[WebLLM] dropped card outside selected component domain", suggestion.failure_mode, {
+      selected: selected.code,
+    });
+    return false;
+  });
+
+  const nonGeneric = domainFiltered.filter((suggestion) => {
     if (isGenericEffect(suggestion.failure_effect)) {
       console.warn(
         "[WebLLM] dropped suggestion with generic effect",
@@ -196,5 +246,5 @@ export function filterSuggestionsForComponent(
 
   // Prefer complete cards, but don't leave the user with an empty result when
   // the model produced otherwise-valid suggestions with missing effects.
-  return nonGeneric.length > 0 ? nonGeneric : componentFiltered;
+  return nonGeneric.length > 0 ? nonGeneric : domainFiltered;
 }

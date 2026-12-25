@@ -194,6 +194,28 @@ describe("parseLlmSuggestions", () => {
     );
   });
 
+  it("salvages cards whose keys are unquoted or have trailing commas", () => {
+    const raw = `[{failure_mode: "Недостаточное увлажнение", transitional_cause: "Пустая камера увлажнителя не поставляет воду.", severity: 6, occurrence: 5, detection: 3, recommended_action: "Заполнить камеру водой.",},]`;
+
+    const parsed = parseLlmSuggestions(raw);
+
+    expect(parsed.suggestions).toHaveLength(1);
+    expect(parsed.suggestions[0].failure_mode).toBe("Недостаточное увлажнение");
+    expect(parsed.suggestions[0].failure_cause).toBe(
+      "Пустая камера увлажнителя не поставляет воду.",
+    );
+    expect(parsed.suggestions[0].severity).toBe(6);
+  });
+
+  it("salvages complete cards from a truncated JSON array", () => {
+    const raw = `[{"failure_mode": "Перегрев нагревателя", "failure_cause": "Заклинивание термостата не размыкает цепь.", "failure_effect": "Температура смеси растёт и обжигает дыхательные пути.", "severity": 8, "occurrence": 4, "detection": 6, "recommended_action": "Заменить термостат."}, {"failure_mode": "Недогрев смеси", "failure_cause": "Деградация`;
+
+    const parsed = parseLlmSuggestions(raw);
+
+    expect(parsed.suggestions).toHaveLength(1);
+    expect(parsed.suggestions[0].failure_mode).toBe("Перегрев нагревателя");
+  });
+
   it("collapses duplicate cards and keeps the distinct one", () => {
     const parsed = parseLlmSuggestions(
       toResponse([

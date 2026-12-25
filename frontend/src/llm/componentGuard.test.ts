@@ -191,6 +191,136 @@ describe("filterSuggestionsForComponent", () => {
     warn.mockRestore();
   });
 
+  it("keeps a patient-circuit pressure-drop card for PAT", () => {
+    const suggestions = [
+      makeSuggestion(
+        "Падение давления в контуре",
+        "Перегиб или обструкция контура ограничивает подачу смеси.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "PAT",
+        component_name: "Контур пациента и канюля",
+        component_type: "Расходный контур",
+      }),
+    );
+
+    expect(filtered).toHaveLength(1);
+  });
+
+  it("drops a flow-generator pressure card for PAT", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Падение давления CPAP",
+        "Засорение генератора потока и отказ клапана давления снижают подачу.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "PAT",
+        component_name: "Контур пациента и канюля",
+        component_type: "Расходный контур",
+      }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("drops battery cards about noise or device temperature", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Повышенный уровень генерации шума",
+        "Износ вентилятора охлаждения аккумулятора повышает шум.",
+      ),
+      makeSuggestion("Повышение температуры устройства", "Перегрев корпуса при продолжительной работе."),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        product_code: "DEFIB-001",
+        product_name: "Дефибриллятор-монитор",
+        component_code: "BATT",
+        component_name: "Аккумуляторная батарея",
+        component_type: "Питание",
+      }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("keeps a battery capacity card and drops an alarm card about a generic board", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const battery = filterSuggestionsForComponent(
+      [
+        makeSuggestion(
+          "Деградация ёмкости аккумулятора",
+          "Старение ячеек снижает запас энергии при разряде.",
+        ),
+      ],
+      makeInput({
+        product_code: "DEFIB-001",
+        product_name: "Дефибриллятор-монитор",
+        component_code: "BATT",
+        component_name: "Аккумуляторная батарея",
+        component_type: "Питание",
+      }),
+    );
+    const alarm = filterSuggestionsForComponent(
+      [
+        makeSuggestion("Сбой прошивки платы", "Ошибка программы контроллера нарушает обмен по шине."),
+      ],
+      makeInput({
+        product_code: "PULSE-001",
+        product_name: "Пульсоксиметр",
+        component_code: "ALARM",
+        component_name: "Панель управления и звуковая сигнализация",
+        component_type: "Сигнализация",
+      }),
+    );
+
+    expect(battery).toHaveLength(1);
+    expect(alarm).toHaveLength(0);
+    warn.mockRestore();
+  });
+
+  it("drops a patient cannula card for the humidification module", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const suggestions = [
+      makeSuggestion(
+        "Разъединение канюли",
+        "Ослабление коннектора на стороне пациента вызывает утечку.",
+      ),
+    ];
+
+    const filtered = filterSuggestionsForComponent(
+      suggestions,
+      makeInput({
+        product_code: "VENT-001",
+        product_name: "Аппарат респираторной поддержки",
+        component_code: "HUM",
+        component_name: "Модуль подогрева и увлажнения",
+        component_type: "Контур пациента",
+      }),
+    );
+
+    expect(filtered).toHaveLength(0);
+    warn.mockRestore();
+  });
+
   it("does not filter when the selected component is unknown", () => {
     const suggestions = [
       makeSuggestion("Отказ узла", "Неизвестная причина."),
