@@ -10,8 +10,6 @@ import {
 import { buildLlmPromptMessages, type LlmSuggestionInput } from "../llm/prompt";
 import type { LlmSuggestion } from "../llm/parser";
 import {
-  cancelLlmGeneration,
-  cancelLlmLoad,
   generateLlmSuggestions,
   getLoadedLlmModelId,
   initLlm,
@@ -171,16 +169,6 @@ export function TestLLMPage() {
     }
   };
 
-  const handleCancelLoad = async () => {
-    await cancelLlmLoad();
-    setLoadingModel(false);
-    setGenerating(false);
-    setEngineLoaded(false);
-    setLoadedModelId(null);
-    setProgress(null);
-    setNotice("Загрузка модели остановлена. Частично скачанные данные могут остаться в кэше браузера.");
-  };
-
   const handleGenerate = async () => {
     setError("");
     setParseError("");
@@ -223,12 +211,6 @@ export function TestLLMPage() {
     } finally {
       setGenerating(false);
     }
-  };
-
-  const handleCancelGeneration = () => {
-    cancelLlmGeneration();
-    setGenerating(false);
-    setNotice("Генерация отменена.");
   };
 
   return (
@@ -437,25 +419,11 @@ export function TestLLMPage() {
                   {loadingModel ? "Загрузка..." : "Загрузить модель"}
                 </Button>
                 <Button
-                  variant="outline-danger"
-                  onClick={() => void handleCancelLoad()}
-                  disabled={!loadingModel && !generating}
-                >
-                  Отменить загрузку
-                </Button>
-                <Button
                   variant="success"
                   onClick={() => void handleGenerate()}
                   disabled={loadingModel || generating}
                 >
                   {generating ? "Генерация..." : "Сгенерировать"}
-                </Button>
-                <Button
-                  variant="outline-secondary"
-                  onClick={handleCancelGeneration}
-                  disabled={!generating}
-                >
-                  Отменить генерацию
                 </Button>
               </div>
 

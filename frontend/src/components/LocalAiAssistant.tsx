@@ -20,8 +20,6 @@ import {
 } from "../llm/prompt";
 import type { LlmSuggestion } from "../llm/parser";
 import {
-  cancelLlmGeneration,
-  cancelLlmLoad,
   generateLlmSuggestions,
   getLoadedLlmModelId,
   initLlm,
@@ -186,16 +184,6 @@ export function LocalAiAssistant({
     }
   };
 
-  const handleCancelLoad = async () => {
-    await cancelLlmLoad();
-    setLoadingModel(false);
-    setGenerating(false);
-    setEngineLoaded(false);
-    setLoadedModelId(null);
-    setProgress(null);
-    setNotice("Загрузка модели остановлена. Частично скачанные данные могут остаться в кэше браузера.");
-  };
-
   const handleGenerate = async () => {
     if (!selectedComponent) {
       setError("Выберите компонент для генерации.");
@@ -279,12 +267,6 @@ export function LocalAiAssistant({
     } finally {
       setGenerating(false);
     }
-  };
-
-  const handleCancelGeneration = () => {
-    cancelLlmGeneration();
-    setGenerating(false);
-    setNotice("Генерация отменена.");
   };
 
   const handleReject = (suggestionId: string) => {
@@ -428,14 +410,8 @@ export function LocalAiAssistant({
           <Button className="fmea-button fmea-button-blue" size="sm" onClick={() => void handleLoadModel()} disabled={loadingModel || generating || busySuggestionId !== null}>
             {loadingModel ? "Загрузка..." : "Загрузить модель"}
           </Button>
-          <Button variant="outline-danger" size="sm" onClick={() => void handleCancelLoad()} disabled={!loadingModel && !generating}>
-            Отменить загрузку
-          </Button>
           <Button className="fmea-button fmea-button-blue" size="sm" onClick={() => void handleGenerate()} disabled={!canEdit || loadingModel || generating || !componentId || busySuggestionId !== null}>
             {generating ? "Генерация..." : "Сгенерировать локально"}
-          </Button>
-          <Button variant="outline-danger" size="sm" onClick={handleCancelGeneration} disabled={!generating}>
-            Отменить генерацию
           </Button>
         </div>
 
