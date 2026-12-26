@@ -74,12 +74,9 @@ docker compose -f docker-compose.yml -f docker-compose.storage.yml up --build -d
 |---|---|---|
 | `engineer@bmstu.ru` | `Pass12345!` | engineer |
 | `quality@bmstu.ru` | `Pass12345!` | quality |
+| `admin@bmstu.ru` | `Pass12345!` | admin |
 
-Администратора создайте вручную:
-
-```bash
-docker compose exec backend python manage.py createsuperuser
-```
+При необходимости дополнительного администратора создайте вручную через `createsuperuser` и назначьте ему роль `admin`.
 
 Для входа по API используйте `POST /api/auth/token/`, затем Bearer-токен в Swagger («Authorize»).
 

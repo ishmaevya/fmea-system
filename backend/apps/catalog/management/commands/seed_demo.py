@@ -78,6 +78,24 @@ class Command(BaseCommand):
         quality.position = "Инженер по качеству"
         quality.save()
 
+        admin, _ = User.objects.get_or_create(
+            email="admin@bmstu.ru",
+            defaults={
+                "full_name": "Администратор",
+                "role": "admin",
+                "position": "Администратор",
+                "is_staff": True,
+                "is_superuser": True,
+                "is_active": True,
+            },
+        )
+        admin.set_password("Pass12345!")
+        admin.role = "admin"
+        admin.is_staff = True
+        admin.is_superuser = True
+        admin.is_active = True
+        admin.save()
+
         product, created = MedicalProduct.objects.get_or_create(
             code="HUM-001",
             defaults={
@@ -870,7 +888,9 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS("Инциденты импортированы (knowledge)."))
         except Exception as e:
             self.stdout.write(self.style.WARNING(f"Импорт инцидентов пропущен: {e}"))
-        self.stdout.write("Пользователи: engineer@bmstu.ru / quality@bmstu.ru / Pass12345!")
+        self.stdout.write(
+            "Пользователи: engineer@bmstu.ru / quality@bmstu.ru / admin@bmstu.ru / Pass12345!"
+        )
         self.stdout.write(
             f"Изделие: {product.code} — {product.name}, ревизия: {revision.version}, пунктов: {FMEAItem.objects.filter(revision=revision).count()}"
         )
